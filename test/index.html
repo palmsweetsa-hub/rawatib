@@ -670,7 +670,7 @@ var C = {};
   window.addEventListener('error', function (e) { rep(e.message, e.filename, e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; rep(r && r.message ? r.message : String(r)); });
 })();
-var WRITES = ['saveVoucher','deleteVoucher','saveRequest','decideRequest','saveLeave','decideLeave','returnToWork','saveEmployee','submitPayroll','decidePayroll','saveJe','reconcile','saveSettings','resetUserPin','setArrears','addPromise','setPromise','addCaseFollow','setPerms','saveMorningSettings','backupNow'];
+var WRITES = ['saveVoucher','deleteVoucher','saveRequest','decideRequest','saveLeave','decideLeave','returnToWork','saveEmployee','submitPayroll','decidePayroll','saveJe','reconcile','saveSettings','resetUserPin','setArrears','addPromise','setPromise','addCaseFollow','setPerms','saveMorningSettings','backupNow','decideEmpChange','savePayOrder','cancelPayOrder'];
 function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500); }
 function swr(key, fn, args, render) {
   var tab = S.tab, had = !!C[key];
@@ -822,7 +822,7 @@ var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعا�
 function dayLabel(s, wd) { var p = String(s).slice(0, 10).split('-'); if (p.length < 3) return esc(s); var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); return (wd ? DAYS[d.getDay()] + ' ' : '') + Number(p[2]) + ' ' + MON_L[Number(p[1]) - 1]; }
 function stamp(s) { var p = String(s).slice(0, 10).split('-'); return '<div class="stamp"><b>' + Number(p[2]) + '</b><small>' + MON_S[Number(p[1]) - 1] + '</small></div>'; }
 function ini(n) { n = String(n || '').trim(); return esc(n.charAt(0) || '؟'); }
-function ph(title, sub, acts) { return '<div class="ph"><div><h1>' + title + '</h1>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>' + (S.tab === 'req' && S.side && S.side.indexOf('req') >= 0 && S.side.indexOf('leave') < 0 ? '<div class="seg" role="tablist" style="margin-bottom:12px"><button type="button" class="' + (S.rqt !== 'leave' ? 'on' : '') + '" data-rqt="req">الطلبات</button><button type="button" class="' + (S.rqt === 'leave' ? 'on' : '') + '" data-rqt="leave">الإجازات</button></div>' : ''); }
+function ph(title, sub, acts) { return '<div class="ph"><div><h1>' + title + '</h1>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>' + (S.tab === 'req' && S.side && S.side.indexOf('req') >= 0 && S.side.indexOf('leave') < 0 && canSec_('req') && canSec_('leave') ? '<div class="seg" role="tablist" style="margin-bottom:12px"><button type="button" class="' + (S.rqt !== 'leave' ? 'on' : '') + '" data-rqt="req">الطلبات</button><button type="button" class="' + (S.rqt === 'leave' ? 'on' : '') + '" data-rqt="leave">الإجازات</button></div>' : ''); }
 // الطلبات والإجازات صفحة وحدة (البند ١٨): شريط فوق الصفحتين
 function vReqL_(a) { if (S.rqt === 'leave') vLeave(a); else vReq(a); }
 document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-rqt]') : null; if (!b) return; S.rqt = b.dataset.rqt; go('req', 'keep'); });
@@ -861,7 +861,7 @@ function start(pre) {
     S.more = b.role === 'store' ? ['me'] : (b.role === 'acc' ? ['credit', 'reps', 'profit', 'delivery', 'vlist', 'pay', 'rec', 'req', 'me'] : ['offices', 'fac', 'credit', 'reps', 'profit', 'salla', 'delivery', 'emps', 'vlist', 'pay', 'rec', 'req', 'oxr', 'sys', 'set']);
     S.side = b.role === 'owner' ? ['dash', 'box', 'tasks', 'branches', 'salla', 'fac', 'offices', 'credit', 'reps', 'profit'].concat(DVK, ['emps', 'vlist', 'pay', 'rec', 'req', 'oxr', 'sys', 'set']) : (b.role === 'acc' ? ['dash', 'tasks', 'credit', 'reps', 'profit'].concat(DVK, ['emps', 'vlist', 'pay', 'rec', 'req', 'me']) : S.main.concat(S.more).concat(DVK));
     S.canNew = b.role !== 'owner';
-    if (b.role !== 'owner') { var pm = Array.isArray(b.perms) ? b.perms : [], okT = function (x) { return x === 'me' || x === 'tasks' || pm.indexOf(x) >= 0; }; S.main = S.main.filter(okT); S.more = S.more.filter(okT); S.side = S.side.filter(okT); S.canNew = pm.indexOf('vnew') >= 0; }
+    if (b.role !== 'owner') { var pm = Array.isArray(b.perms) ? b.perms : [], okT = function (x) { return x === 'me' || x === 'tasks' || pm.indexOf(x) >= 0 || (x === 'req' && pm.indexOf('leave') >= 0); }; S.main = S.main.filter(okT); S.more = S.more.filter(okT); S.side = S.side.filter(okT); S.canNew = pm.indexOf('vnew') >= 0; }
     S.boot = b;
     S.grp = b.role === 'store' ? {} : {dash: 'اليوم', credit: 'المال والتحصيل', emps: 'الفريق والرواتب', oxr: 'الرقابة', sys: 'الإدارة', me: 'حسابي'};
     var dv1 = S.side.filter(function (x) { return DVK.indexOf(x) >= 0; })[0]; if (dv1) S.grp[dv1] = 'إدارة برامج التوصيل';
@@ -940,8 +940,11 @@ function markNav() {
   var on = document.querySelector('.side .si.on'), sn = on && on.closest('nav'); if (sn) { var r1 = on.getBoundingClientRect(), r2 = sn.getBoundingClientRect(); if (r1.bottom > r2.bottom - 8) sn.scrollTop += r1.bottom - r2.bottom + 36; else if (r1.top < r2.top) sn.scrollTop -= r2.top - r1.top + 12; }
   Array.prototype.forEach.call(document.querySelectorAll('.side .si[data-t="req"]'), function (b) { var x = b.querySelector('.bdot'); if (S.pend && !x) b.insertAdjacentHTML('beforeend', '<i class="bdot"></i>'); if (!S.pend && x) x.remove(); });
 }
+// صلاحية قسم للمستخدم الحالي حسب ما رجّعه الخادم (المالك كل شي)
+function canSec_(s) { return !S.me || S.me.role === 'owner' || (Array.isArray(S.me.perms) && S.me.perms.indexOf(s) >= 0); }
 function go(t, arg) {
   if (t === 'leave') { t = 'req'; S.rqt = 'leave'; } else if (t === 'req' && arg !== 'keep') S.rqt = S.rqt === 'leave' && S.tab === 'req' ? 'leave' : 'req';
+  if (t === 'req') { if (!canSec_('req')) S.rqt = 'leave'; else if (!canSec_('leave')) S.rqt = 'req'; }   // م3: الطلبات والإجازات حسب صلاحية كل وحدة
   S.tab = t; document.body.dataset.tab = t; markNav();
   $('view').innerHTML = skel();
   if (DVK.indexOf(t) >= 0 && !DVL.ok) { dvLoad_().then(function (ok) { if (ok && S.tab === t) go(t, arg); }, function (e) { if (S.tab === t) fail(e); }); return; }
@@ -1837,8 +1840,8 @@ function lgKey_(at) { var m = String(at).match(/^(\d{4})-(\d{1,2})-(\d{1,2})\s+(
 function lgKind_(r) { return r.act === 'تعديل يدوي في الملف' ? 'man' : (r.act === 'دخول' || r.act === 'خروج' ? 'in' : 'ops'); }
 var SYS_USERS = [
   {ic: 'lock', name: 'المالك', job: 'صلاحية كاملة · يعتمد ويعيّن الرموز', see: 'كل الأقسام'},
-  {ic: 'scale', name: 'المحاسب', job: 'متابعة ومراجعة · ما يعتمد', see: 'الملخص، الموظفين، السندات، الآجل والتحصيل، الطلبات، الإجازات، المسير، المطابقة، ومهامه الخاصة'},
-  {ic: 'receipt', name: 'أمين المستودع', job: 'يسجّل سندات الصرف فقط', see: 'سنداته، سند جديد، رمزه، ومهامه الخاصة'}
+  {ic: 'scale', r: 'acc', name: 'المحاسب', job: 'متابعة ومراجعة · ما يعتمد', see: 'الملخص، الموظفين، السندات، الآجل والتحصيل، الطلبات، الإجازات، المسير، المطابقة، ومهامه الخاصة'},
+  {ic: 'receipt', r: 'store', name: 'أمين المستودع', job: 'يسجّل سندات الصرف فقط', see: 'سنداته، سند جديد، رمزه، ومهامه الخاصة'}
 ];
 function vSys() {
   S.lf = S.lf || 'ops';
@@ -1856,7 +1859,7 @@ function vSys() {
     var users = SYS_USERS.map(function (u) {
       var mine = lg.filter(function (r) { return r.user === u.name; }), last = mine.filter(function (r) { return r.act === 'دخول'; })[0];
       var n = week.filter(function (r) { return r.user === u.name && lgKind_(r) === 'ops'; }).length;
-      return '<div class="row"><span class="av">' + I(u.ic, 20) + '</span><div class="rx" style="flex:1"><b>' + esc(u.name) + '</b><small>' + esc(u.job) + '</small><small>يشوف: ' + esc(u.see) + '</small></div>' +
+      return '<div class="row"><span class="av">' + I(u.ic, 20) + '</span><div class="rx" style="flex:1"><b>' + esc(u.name) + '</b><small>' + esc(u.job) + '</small><small' + (u.r ? ' id="see-' + u.r + '"' : '') + '>يشوف: ' + esc(u.see) + '</small></div>' +
         '<div style="text-align:left;white-space:nowrap"><small class="muted" style="display:block;font-size:12px">آخر دخول</small><b style="font-size:13.5px">' + (last ? dayLabel(last.at) + ' · ' + esc(last.at.slice(11)) : '—') + '</b><small class="muted" style="display:block;font-size:12px">' + n + ' عملية هالأسبوع</small></div></div>';
     }).join('');
     $('view').innerHTML = ph('النظام', 'للمالك فقط · الصلاحيات وحالة التشغيل والسجل') + bento +
@@ -3065,7 +3068,7 @@ function vEmps(filter) {
         on.forEach(function (e) { var j = String(e.job || 'بدون').trim() || 'بدون'; jb[j] = (jb[j] || 0) + 1; });
         var jr = Object.keys(jb).map(function (k) { return {l: k, v: jb[k]}; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 4);
         return h6_({sm: true, kick: 'الفريق', num: on.length, unit: 'موظف على رأس العمل', sub: 'رواتبهم <em>' + n2(sal) + '</em> ر.س شهريًا' + (lv ? ' · <em>' + lv + '</em> في إجازة' : ''), cdTo: h6At_(iso), cdLabel: 'باقي على صرف رواتب ' + MON_L[nw.getMonth()] + '<b>يوم 1 ' + MON_L[pd.getMonth()] + '</b>', cdLate: 'اليوم يوم الصرف', mid: jr.length ? h6Rows_(jr, 'حسب الوظيفة') : ''}); })() +
-      '<input id="eq" type="search" placeholder="ابحث بالاسم أو الرقم" value="' + esc(q) + '" style="margin-bottom:12px">' +
+      '<div id="ecq"></div><input id="eq" type="search" placeholder="ابحث بالاسم أو الرقم" value="' + esc(q) + '" style="margin-bottom:12px">' +
       '<div class="chips">' + f.map(function (x) { return '<button data-f="' + x + '" class="' + (x === filter ? 'on' : '') + '">' + (x === 'ناقص' ? 'بيانات ناقصة' : x) + ' · ' + cnt(x) + '</button>'; }).join('') + '</div>' +
       '<div class="card" style="padding:4px 16px">' + (rows.length ? rows.map(function (e) {
         return '<div class="row clk er" data-id="' + e.id + '" data-q="' + esc(e.name + ' ' + e.short + ' ' + e.id) + '"><span class="av">' + ini(e.short) + '</span><div class="rx"><b>' + esc(e.short) + ' <span class="st ' + stCls(e.status) + '">' + e.status + '</span>' + (e.pending ? '<span class="st s4">متأخرات معلّقة</span>' : '') + '</b><small>' + e.id + ' · ' + esc(e.job) + ' · ' + n2(e.salary) + '</small></div><div class="v">' +
@@ -3078,7 +3081,7 @@ function vEmps(filter) {
     Array.prototype.forEach.call(document.querySelectorAll('.chips button'), function (b) { b.onclick = function () { vEmps(b.dataset.f); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.row.clk'), function (r) { r.onclick = function () { vEmp(r.dataset.id); }; });
     $('addE').onclick = function () { empForm({}); };
-    warmEmps(list); eMissPaint_();
+    warmEmps(list); eMissPaint_(); empChgCard_();
   }).catch(fail);
 }
 function vEmp(id) {
@@ -3117,7 +3120,7 @@ function vEmp(id) {
         (pend ? '' : '<div class="hint">الباقي بعد آخر مسير معتمد: ' + n2(d.bal) + '</div>')
       : '<div class="navyc"><small>الباقي له بعد آخر مسير معتمد</small><div class="big">' + (pend ? 'معلّق' : n2(d.bal) + ' <span>ر.س</span>') + '</div>') +
       (d.adv ? '<div class="hint">انصرف له ' + n2(d.adv) + ' مقدماً على متأخراته المعلّقة. ينخصم أول ما تعتمد متأخراته.</div>' : '') +
-      '<div class="acts">' + (S.canNew ? '<button class="gd" id="eV">سند صرف</button>' : '') + '<button id="eR">طلب</button><button id="eL">إجازة</button></div></div>' +
+      '<div class="acts">' + (S.canNew ? '<button class="gd" id="eV">سند صرف</button>' : '') + (canSec_('req') ? '<button id="eR">طلب</button>' : '') + (canSec_('leave') ? '<button id="eL">إجازة</button>' : '') + '</div></div>' +
       (own && pend ? '<div class="card" style="border-color:#E2C98F"><h2>اعتماد المتأخرات لين 31/10</h2>' + (d.arrearsNote ? '<div class="hint" style="margin-top:0">' + esc(d.arrearsNote) + '</div>' : '') + '<label class="req">المبلغ المعتمد</label><input id="aa" inputmode="decimal"><label>ملاحظة</label><input id="an"><button class="btn g" id="ab">اعتماد المتأخرات</button><div id="am" class="msg"></div></div>' : '') +
       (BM ? BM.html : '<div class="card"><h2>الباقي حسب البند</h2>' + remain + '</div>') +
       '<div class="card"><div class="sec-h"><h2>رصيد الإجازة ' + S.me.today.slice(0, 4) + '</h2><span style="font-size:13px"><b style="color:' + (L.left < 0 ? 'var(--r)' : 'var(--g)') + '">' + L.left + '</b> <span class="muted">يوم باقي</span></span></div>' +
@@ -3129,12 +3132,14 @@ function vEmp(id) {
       (d.reqs.length ? '<div class="card"><h2>الطلبات</h2>' + d.reqs.map(function (r) { return '<div class="kv"><span>' + esc(r.type) + ' · ' + esc(r.month) + '</span><b>' + n2(r.amount) + ' <span class="st ' + stCls(r.state) + '">' + esc(r.state) + '</span></b></div>'; }).join('') + '</div>' : '') +
       '<div class="card"><h2>آخر السندات</h2>' + (d.vouchers.length ? d.vouchers.map(function (v) { return '<div class="row">' + stamp(v.at) + '<div class="rx"><b>' + esc(v.method) + ' ' + esc(v.doc) + '</b><small>' + esc(v.label) + '</small>' + (bm && bm.alloc && bm.alloc[v.no] && v.label !== bm.alloc[v.no] ? '<span class="alc">انخصم من: ' + esc(bm.alloc[v.no]) + '</span>' : '') + '</div><div class="v">' + n2(v.amount) + '</div></div>'; }).join('') : empty('receipt', 'ما فيه سندات', 'في النظام الجديد')) + '</div>' +
       '</div></div>';
+    var phx = document.querySelector('#view .ph');
+    if (phx && d.chg && d.chg.length) phx.insertAdjacentHTML('afterend', '<div class="hint a" style="margin-bottom:12px"><b>بانتظار اعتماد المالك:</b> ' + d.chg.map(function (r) { return esc(r.txt) + ' (طلب ' + r.no + ')'; }).join(' · ') + '</div>');
     $('bk').onclick = function () { go('emps'); };
     $('edE').onclick = function () { empForm(e); };
     $('prE').onclick = function () { window.print(); };
     if ($('eV')) $('eV').onclick = function () { go('vnew', e.id); };
-    $('eR').onclick = function () { go('req'); reqForm(e.id); };
-    $('eL').onclick = function () { go('leave'); leaveForm(e.id); };
+    if ($('eR')) $('eR').onclick = function () { go('req'); reqForm(e.id); };
+    if ($('eL')) $('eL').onclick = function () { go('leave'); leaveForm(e.id); };
     if ($('ab')) $('ab').onclick = function () { var b = this; busy(b, true); call('setArrears', S.t, e.id, $('aa').value, $('an').value).then(function () { vEmp(e.id); }).catch(function (er) { busy(b, false); msg('am', er.message); }); };
   }).catch(fail);
 }
@@ -3147,11 +3152,11 @@ function empForm(e) {
     '<label>المهنة (تطلع في النماذج)</label><input id="fti" value="' + esc(e.title || '') + '" placeholder="حلواني، كاشير، سائق…"><label>الجنسية</label><input id="fna" value="' + esc(e.nat || '') + '"><label>رقم الإقامة أو الهوية</label><input id="fiq" inputmode="numeric" value="' + esc(e.iqama || '') + '">' +
     '<label><input type="checkbox" id="fstop" style="width:auto"' + (e.stopped === 'نعم' ? ' checked' : '') + '> موظف متوقف (ترك العمل)</label><input id="fld" type="date" value="' + esc(e.lastDay || '') + '" placeholder="آخر يوم عمل">' +
     '<label>ملاحظات</label><textarea id="fno">' + esc(e.notes || '') + '</textarea>' +
-    (e.id ? '<div class="hint a">أي تغيير ينسجّل في السجل باسمك.</div>' : '') + '<button class="btn" id="fb">حفظ</button><div id="fm" class="msg"></div>');
+    (S.me.role !== 'owner' ? '<div class="hint a">تعديل الراتب أو رقم الهوية أو الإقامة أو الإيقاف يروح للمالك يعتمده، وباقي التعديلات تنحفظ مباشرة.' + (e.id ? '' : ' والموظف الجديد كله يحتاج اعتماد المالك.') + '</div>' : '') + (e.id ? '<div class="hint a">أي تغيير ينسجّل في السجل باسمك.</div>' : '') + '<button class="btn" id="fb">حفظ</button><div id="fm" class="msg"></div>');
   $('fb').onclick = function () {
     var b = this; busy(b, true);
     call('saveEmployee', S.t, {id: e.id || '', name: $('fn').value, short: $('fs').value, job: $('fj').value, salary: $('fsal').value, start: $('fst').value, stopped: $('fstop').checked, lastDay: $('fld').value, notes: $('fno').value, nat: $('fna').value, iqama: $('fiq').value, title: $('fti').value})
-      .then(function (r) { d.remove(); return call('boot', S.t).then(function (bb) { S.emps = bb.emps; vEmp(r.id); }); }).catch(function (er) { busy(b, false); msg('fm', er.message); });
+      .then(function (r) { d.remove(); if (r.pending) toast((r.changed ? 'انحفظت التعديلات العادية · ' : '') + r.held.join('، ') + ' بانتظار اعتماد المالك (طلب ' + r.pending + ')'); delete C.emps; delete C['emp:' + r.id]; return call('boot', S.t).then(function (bb) { S.emps = bb.emps; if (r.id) vEmp(r.id); else go('emps'); }); }).catch(function (er) { busy(b, false); msg('fm', er.message); });
   };
 }
 
@@ -3160,8 +3165,10 @@ function empOptions(all) {
   return '<option value="">اختر الموظف</option>' + S.emps.filter(function (e) { return all || e.status !== 'متوقف'; }).map(function (e) { return '<option value="' + e.id + '">' + e.id + ' — ' + esc(e.short) + (e.status !== 'على رأس العمل' ? ' (' + e.status + ')' : '') + '</option>'; }).join('');
 }
 function vNew(pre) {
+  if (S.me.role === 'store') return vNewStore_();   // ث3: أمين المستودع يصرف من أوامر الصرف فقط
+  if (S.me.role === 'owner' && S.vnm === 'ord') return vNewOrder_(pre);
   var P = {method: '', pick: null};
-  $('view').innerHTML = ph('سند جديد', 'سجّل السند هنا بعد ما يصدر من أونكس') + '<div class="card">' +
+  $('view').innerHTML = ph('سند جديد', 'سجّل السند هنا بعد ما يصدر من أونكس') + vnSeg_() + '<div class="card">' +
     '<label class="req">الموظف</label><select id="ve">' + empOptions(true) + '</select>' +
     '<label class="req">البند</label><div id="vitems" class="muted">اختر الموظف أول</div>' +
     '<label class="req">طريقة الدفع</label><div class="seg" id="vm"><button data-m="نقدي">نقدي</button><button data-m="بنكي">بنكي</button></div>' +
@@ -3169,6 +3176,7 @@ function vNew(pre) {
     '<label class="req">المبلغ</label><input id="va" inputmode="decimal">' +
     '<label>ملاحظة</label><input id="vn" placeholder="اختياري">' +
     '<button class="btn" id="vb">حفظ السند</button><div id="vmsg" class="msg"></div></div>';
+  vnSegBind_();
   Array.prototype.forEach.call(document.querySelectorAll('#vm button'), function (b) { b.onclick = function () { P.method = b.dataset.m; Array.prototype.forEach.call(document.querySelectorAll('#vm button'), function (x) { x.classList.toggle('on', x === b); }); }; });
   $('ve').onchange = function () {
     P.pick = null; var id = this.value; if (!id) { $('vitems').innerHTML = 'اختر الموظف أول'; return; }
@@ -3200,6 +3208,113 @@ function vNew(pre) {
       }).catch(function (er) { busy(b, false); msg('cm', er.message); });
     };
   };
+}
+// ===== حزمة الصلاحيات: أوامر الصرف وتعديلات الموظفين المعلّقة =====
+function vnSeg_() { return S.me.role === 'owner' ? '<div class="seg" role="tablist" style="margin-bottom:12px"><button type="button" data-vnm="v" class="' + (S.vnm !== 'ord' ? 'on' : '') + '">سند</button><button type="button" data-vnm="ord" class="' + (S.vnm === 'ord' ? 'on' : '') + '">أمر صرف لأمين المستودع</button></div>' : ''; }
+function vnSegBind_() { Array.prototype.forEach.call(document.querySelectorAll('#view [data-vnm]'), function (b) { b.onclick = function () { S.vnm = b.dataset.vnm; vNew(); }; }); }
+function payPicks_(box, list, label, onPick) {
+  box.innerHTML = list.map(function (x, i) { return '<div class="pick" data-i="' + i + '"><span>' + label(x) + '</span><b>' + n2(x.amount !== undefined ? x.amount : x.rem) + '</b></div>'; }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.pick'), function (el) { el.onclick = function () { Array.prototype.forEach.call(box.querySelectorAll('.pick'), function (y) { y.classList.toggle('on', y === el); }); onPick(list[Number(el.dataset.i)]); }; });
+  if (list.length === 1) box.querySelector('.pick').click();
+}
+// أمين المستودع: يختار أمر صرف مفتوح، ويشوف المبلغ المصرّح فقط
+function vNewStore_() {
+  $('view').innerHTML = ph('سند جديد', 'الصرف من أوامر الصرف اللي أصدرها المالك فقط') + '<div class="card" id="pol">' + skel() + '</div>';
+  call('payOrders', S.t).then(function (list) {
+    var box = $('pol'); if (!box || S.tab !== 'vnew') return;
+    if (!list.length) { box.innerHTML = empty('receipt', 'ما فيه أوامر صرف مفتوحة', 'الصرف يكون بأمر من المالك — كلّمه يصدر الأمر'); return; }
+    var P = {o: null, method: ''};
+    box.innerHTML = '<label class="req">أمر الصرف</label><div id="pop"></div>' +
+      '<label class="req">طريقة الدفع</label><div class="seg" id="vm"><button data-m="نقدي">نقدي</button><button data-m="بنكي">بنكي</button></div>' +
+      '<label class="req">رقم سند أونكس</label><input id="vd" inputmode="numeric" placeholder="مثال: 51">' +
+      '<label class="req">المبلغ</label><input id="va" inputmode="decimal">' +
+      '<label>ملاحظة</label><input id="vn" placeholder="اختياري">' +
+      '<button class="btn" id="vb">حفظ السند</button><div id="vmsg" class="msg"></div>';
+    payPicks_($('pop'), list, function (o) { return esc(o.name) + ' · ' + esc(o.label) + ' <small class="muted">أمر ' + o.no + '</small>'; }, function (o) { P.o = o; $('va').value = o.amount; });
+    Array.prototype.forEach.call(document.querySelectorAll('#vm button'), function (b) { b.onclick = function () { P.method = b.dataset.m; Array.prototype.forEach.call(document.querySelectorAll('#vm button'), function (x) { x.classList.toggle('on', x === b); }); }; });
+    $('vb').onclick = function () {
+      var miss = [], amt = Number($('va').value);
+      if (!P.o) miss.push('أمر الصرف'); if (!P.method) miss.push('طريقة الدفع');
+      if (!$('vd').value.replace(/\D/g, '')) miss.push('رقم سند أونكس'); if (!(amt > 0)) miss.push('المبلغ');
+      if (miss.length) return msg('vmsg', 'ناقص: ' + miss.join('، '));
+      if (amt > P.o.amount + 0.01) return msg('vmsg', 'المبلغ أكبر من المصرّح في أمر الصرف (' + n2(P.o.amount) + ')');
+      var p = {order: P.o.no, method: P.method, doc: $('vd').value, amount: $('va').value, note: $('vn').value};
+      var d = modal('<h2>تأكيد السند</h2><div class="kv"><span>الموظف</span><b>' + esc(P.o.name) + '</b></div><div class="kv"><span>البند</span><b>' + esc(P.o.label) + '</b></div><div class="kv"><span>' + esc(P.method) + ' — رقم السند</span><b>' + esc(p.doc) + '</b></div><div class="kv"><span>المبلغ</span><b>' + n2(p.amount) + '</b></div><button class="btn g" id="cy">تأكيد وحفظ</button><button class="btn l" id="cn">رجوع</button><div id="cm" class="msg"></div>');
+      $('cn').onclick = function () { d.remove(); };
+      $('cy').onclick = function () {
+        var b = this; busy(b, true);
+        call('saveVoucher', S.t, p).then(function (r) {
+          d.remove();
+          $('view').innerHTML = '<div class="card" style="text-align:center;margin-top:10px"><div class="empty" style="padding:10px 0 4px"><span class="ei" style="background:var(--g2);color:var(--g)">' + I('check', 30, 2.4) + '</span><b>انحفظ السند</b></div>' +
+            '<div class="kv"><span>الموظف</span><b>' + esc(r.name) + '</b></div><div class="kv"><span>المبلغ</span><b>' + n2(r.amount) + '</b></div><div class="kv"><span>' + esc(r.method) + ' — رقم السند</span><b>' + esc(r.doc) + '</b></div><div class="kv"><span>' + esc(r.label) + ' — الباقي في أمر الصرف ' + r.order + '</span><b>' + n2(r.orderLeft) + '</b></div>' +
+            '<a class="btn wa" href="' + r.wa + '" target="_blank" rel="noopener">إرسال تأكيد واتساب للمالك</a><button class="btn l" onclick="go(\'vnew\')">سند جديد</button></div>';
+        }).catch(function (er) { busy(b, false); msg('cm', er.message); });
+      };
+    };
+  }).catch(function (e) { if ($('pol')) $('pol').innerHTML = empty('alert', 'تعذّر تحميل أوامر الصرف', esc(e.message)); });
+}
+// المالك: يصدر أمر صرف لموظف وبند ومبلغ من المعتمد، ويلغي المفتوح
+function vNewOrder_(pre) {
+  var P = {pick: null};
+  $('view').innerHTML = ph('سند جديد', 'أمر الصرف يحدد الموظف والبند والمبلغ، وأمين المستودع يصرف منه فقط') + vnSeg_() +
+    '<div class="card"><label class="req">الموظف</label><select id="oe">' + empOptions(true) + '</select>' +
+    '<label class="req">البند</label><div id="oitems" class="muted">اختر الموظف أول</div>' +
+    '<label class="req">المبلغ المصرّح</label><input id="oa" inputmode="decimal"><label>ملاحظة</label><input id="on" placeholder="اختياري">' +
+    '<button class="btn" id="ob">إصدار أمر الصرف</button><div id="om" class="msg"></div><div class="hint">راتب الشهر ينصدر له أمر بعد اعتماد مسيره فقط، والمبلغ ما يتعدى الباقي المعتمد.</div></div>' +
+    '<div class="card" id="ool">' + skel() + '</div>';
+  vnSegBind_();
+  $('oe').onchange = function () {
+    P.pick = null; var id = this.value; if (!id) { $('oitems').innerHTML = 'اختر الموظف أول'; return; }
+    $('oitems').innerHTML = 'لحظة…';
+    call('remainInfo', S.t, Number(id)).then(function (items) {
+      items = items.filter(function (x) { return !x.blocked; });
+      if (!items.length) { $('oitems').innerHTML = '<div class="hint a">ما له مبلغ باقي في أي بند</div>'; return; }
+      payPicks_($('oitems'), items, function (x) { return esc(x.label); }, function (x) { P.pick = x; $('oa').value = x.rem; });
+    }).catch(function (e) { $('oitems').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+  };
+  if (pre) { $('oe').value = String(pre); $('oe').onchange(); }
+  $('ob').onclick = function () {
+    var b = this, miss = [];
+    if (!$('oe').value) miss.push('الموظف'); if (!P.pick) miss.push('البند'); if (!(Number($('oa').value) > 0)) miss.push('المبلغ');
+    if (miss.length) return msg('om', 'ناقص: ' + miss.join('، '));
+    busy(b, true);
+    call('savePayOrder', S.t, {id: Number($('oe').value), item: P.pick.item, month: P.pick.month, amount: $('oa').value, note: $('on').value})
+      .then(function (r) { busy(b, false); msg('om', 'انصدر أمر الصرف ' + r.no + ' — ' + r.label + ' ' + n2(r.amount), true); $('oa').value = ''; $('on').value = ''; ordList_(); })
+      .catch(function (e) { busy(b, false); msg('om', e.message); });
+  };
+  ordList_();
+}
+function ordList_() {
+  call('payOrders', S.t).then(function (list) {
+    var box = $('ool'); if (!box) return;
+    var open = list.filter(function (o) { return o.state === 'مفتوح'; }), rest = list.filter(function (o) { return o.state !== 'مفتوح'; }).slice(0, 10);
+    box.innerHTML = '<div class="sec-h"><h2>أوامر الصرف</h2><span class="muted" style="font-size:12.5px">' + open.length + ' مفتوح</span></div>' +
+      (open.length ? open.map(function (o) { return '<div class="row"><div class="rx" style="flex:1"><b>' + esc(o.name) + ' · ' + esc(o.label) + '</b><small>أمر ' + o.no + ' · ' + esc(o.at) + (o.paid ? ' · انصرف ' + n2(o.paid) : '') + (o.note ? ' · ' + esc(o.note) : '') + '</small></div><div class="v">' + n2(o.left) + '</div><button class="btn l sm" data-oc="' + o.no + '" style="margin:0 8px 0 0">إلغاء</button></div>'; }).join('') : empty('receipt', 'ما فيه أوامر مفتوحة')) +
+      (rest.length ? '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">آخر الأوامر المقفولة</summary>' + rest.map(function (o) { return '<div class="kv"><span>' + o.no + ' · ' + esc(o.name) + ' · ' + esc(o.label) + '</span><b>' + n2(o.paid) + ' / ' + n2(o.amount) + ' <span class="st ' + (o.state === 'مصروف' ? 's1' : 's4') + '">' + esc(o.state) + '</span></b></div>'; }).join('') + '</details>' : '');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-oc]'), function (x) { x.onclick = function () {
+      var d = modal('<h2>إلغاء أمر الصرف ' + x.dataset.oc + '</h2><label class="req">السبب</label><input id="ocr"><button class="btn" id="ocy">إلغاء الأمر</button><button class="btn l" id="ocn">رجوع</button><div id="ocm" class="msg"></div>');
+      $('ocn').onclick = function () { d.remove(); };
+      $('ocy').onclick = function () { var b = this; busy(b, true); call('cancelPayOrder', S.t, Number(x.dataset.oc), $('ocr').value).then(function () { d.remove(); toast('انلغى أمر الصرف'); ordList_(); }).catch(function (e) { busy(b, false); msg('ocm', e.message); }); };
+    }; });
+  }).catch(function (e) { if ($('ool')) $('ool').innerHTML = empty('alert', 'تعذّر تحميل أوامر الصرف', esc(e.message)); });
+}
+// تعديلات الموظفين الحساسة: المالك يعتمد أو يرفض، والمحاسب يشوف حالة طلباته
+function empChgCard_() {
+  if (!$('ecq')) return;
+  call('empChanges', S.t).then(function (rows) {
+    var b = $('ecq'); if (!b) return;
+    var own = S.me.role === 'owner', pend = rows.filter(function (r) { return r.state === 'بانتظار الاعتماد'; }), done = rows.filter(function (r) { return r.state !== 'بانتظار الاعتماد'; }).slice(0, 5);
+    if (!pend.length && !done.length) { b.innerHTML = ''; return; }
+    b.innerHTML = '<div class="card" style="border-color:#E2C98F"><div class="sec-h"><h2>' + (own ? 'تعديلات تنتظر اعتمادك' : 'تعديلات بانتظار اعتماد المالك') + '</h2><span class="st s4">' + pend.length + '</span></div>' +
+      (pend.length ? pend.map(function (r) { return '<div class="row" style="align-items:flex-start"><div class="rx" style="flex:1"><b>' + esc(r.name) + (r.id ? ' · ' + esc(r.id) : '') + '</b><small>' + esc(r.txt) + '</small><small class="muted">طلب ' + r.no + ' · ' + esc(r.by) + ' · ' + esc(r.at) + '</small></div>' + (own ? '<div style="display:flex;gap:6px"><button class="btn g sm" data-eok="' + r.no + '" style="margin:0">اعتماد</button><button class="btn l sm" data-eno="' + r.no + '" style="margin:0">رفض</button></div>' : '<span class="st s4">بانتظار الاعتماد</span>') + '</div>'; }).join('') : '<p class="muted" style="margin:4px 0">ما فيه طلبات معلّقة</p>') +
+      (done.length ? '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">آخر القرارات</summary>' + done.map(function (r) { return '<div class="kv"><span>' + esc(r.name) + ' — ' + esc(r.txt) + (r.rej ? ' — ' + esc(r.rej) : '') + '</span><b><span class="st ' + stCls(r.state) + '">' + esc(r.state) + '</span></b></div>'; }).join('') + '</details>' : '') + '</div>';
+    Array.prototype.forEach.call(b.querySelectorAll('[data-eok]'), function (x) { x.onclick = function () { busy(x, true); call('decideEmpChange', S.t, Number(x.dataset.eok), true, '').then(function () { toast('انعتمد التعديل'); delete C.emps; vEmps(); }).catch(function (e) { busy(x, false); toast(e.message); }); }; });
+    Array.prototype.forEach.call(b.querySelectorAll('[data-eno]'), function (x) { x.onclick = function () {
+      var d = modal('<h2>رفض طلب ' + x.dataset.eno + '</h2><label class="req">سبب الرفض</label><input id="ejr"><button class="btn" id="ejy">رفض الطلب</button><button class="btn l" id="ejn">رجوع</button><div id="ejm" class="msg"></div>');
+      $('ejn').onclick = function () { d.remove(); };
+      $('ejy').onclick = function () { var bt = this; busy(bt, true); call('decideEmpChange', S.t, Number(x.dataset.eno), false, $('ejr').value).then(function () { d.remove(); toast('انرفض الطلب'); vEmps(); }).catch(function (e) { busy(bt, false); msg('ejm', e.message); }); };
+    }; });
+  }).catch(function () {});
 }
 function vList() {
   swr('vl', 'vouchers', [S.t, false], function (rows) {
@@ -3506,7 +3621,8 @@ function sysPerms_() {
   var box = $('pmc'); if (!box) return;
   call('getPerms', S.t).then(function (d) {
     if (!$('pmc')) return;
-    var secs = ['dash', 'credit', 'vlist', 'vnew', 'pay', 'rec', 'delivery', 'dvt', 'dvp', 'dvr', 'dvc', 'emps', 'req', 'leave'], roles = [['acc', 'المحاسب'], ['store', 'أمين المستودع']];
+    ['acc', 'store'].forEach(function (r) { var el = $('see-' + r); if (el) el.textContent = 'يشوف: ' + ((d.perms[r] || []).map(function (s) { return d.names[s] || s; }).join('، ') || 'لا شيء') + '، ومهامه الخاصة'; });   // م2: الوصف من الصلاحيات الفعلية
+    var secs = ['dash', 'credit', 'reps', 'profit', 'vlist', 'vnew', 'pay', 'rec', 'delivery', 'dvt', 'dvp', 'dvr', 'dvc', 'emps', 'req', 'leave'], roles = [['acc', 'المحاسب'], ['store', 'أمين المستودع']];
     var cell = function (r, s) { if ((d.allow[r] || []).indexOf(s) < 0) return '<td style="text-align:center"><span class="muted">—</span></td>'; return '<td style="text-align:center"><input type="checkbox" data-pr="' + r + '" data-ps="' + s + '" ' + ((d.perms[r] || []).indexOf(s) >= 0 ? 'checked' : '') + ' style="width:20px;height:20px;min-height:0;accent-color:var(--n)" aria-label="' + esc(d.names[s]) + '"></td>'; };
     box.innerHTML = '<div class="sec-h"><h2>الصلاحيات</h2></div><p class="muted" style="margin:2px 0 10px;font-size:12.5px">مين يشوف أي قسم. المالك يشوف كل شي دائماً، والاعتماد له بس. التغيير يطبّق من دخولهم الجاي.</p>' +
       '<div class="scroll"><table><tr><th>القسم</th><th style="text-align:center">المالك</th>' + roles.map(function (r) { return '<th style="text-align:center">' + r[1] + '</th>'; }).join('') + '</tr>' +
