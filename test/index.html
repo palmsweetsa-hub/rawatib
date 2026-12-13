@@ -774,6 +774,7 @@ label{color:var(--ink1);font-weight:600;font-size:12.5px}
 .h6 .cch-g,.cch-g{display:none}
 .login{background:var(--cr)!important}
 .login .lg-top b{color:var(--ink)}.login .lg-top small{color:var(--mu)}.login .lg-top img{content:url(brand-heart.svg);width:64px;height:58px}
+.tx-f{width:auto;min-height:38px!important;padding:4px 30px 4px 12px!important;font-size:12.5px!important;border-radius:12px!important;max-width:200px}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
@@ -3772,12 +3773,25 @@ function tEnhance_(root) {
     var bar = document.createElement('div'); bar.className = 'tx-bar';
     bar.innerHTML = '<label class="tx-s">' + I('srch', 15) + '<input type="search" placeholder="ابحث في الجدول…" aria-label="بحث في الجدول"></label><span class="tx-n">' + body.length + ' صف</span>';
     var host = tb.closest('.scroll,.tw,.dvtw') || tb; host.parentNode.insertBefore(bar, host);
-    var inp = bar.querySelector('input'), cnt = bar.querySelector('.tx-n');
-    inp.addEventListener('input', function () {
-      var q = tnorm_(inp.value), n = 0;
-      body.forEach(function (r) { var show = !q || tnorm_(r.textContent).indexOf(q) >= 0; r.style.display = show ? '' : 'none'; if (show) n++; });
-      cnt.textContent = q ? n + ' من ' + body.length : body.length + ' صف';
+    var inp = bar.querySelector('input'), cnt = bar.querySelector('.tx-n'), fl = [];
+    // فلاتر الأعمدة: للجداول الكبيرة (12 صف فأكثر)، لكل عمود قيمه قليلة (2 إلى 10 قيم قصيرة)
+    if (body.length >= 12) Array.prototype.forEach.call(head.querySelectorAll('th'), function (th, ci) {
+      var name = th.textContent.trim(); if (!name) return;
+      var vals = {}; body.forEach(function (r) { var c = r.children[ci]; var t = c ? c.textContent.trim() : ''; if (t && t.length <= 30) vals[t] = (vals[t] || 0) + 1; });
+      var ks = Object.keys(vals); if (ks.length < 2 || ks.length > 10 || ks.reduce(function (a, k) { return a + vals[k]; }, 0) < body.length * 0.8) return;
+      var sel = document.createElement('select'); sel.className = 'tx-f'; sel.setAttribute('aria-label', 'تصفية حسب ' + name);
+      sel.innerHTML = '<option value="">' + esc(name) + ': الكل</option>' + ks.sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + vals[k] + ')</option>'; }).join('');
+      bar.insertBefore(sel, cnt); fl.push({ci: ci, sel: sel});
     });
+    var apply = function () {
+      var q = tnorm_(inp.value), n = 0, act = fl.filter(function (f) { return f.sel.value; });
+      body.forEach(function (r) {
+        var show = (!q || tnorm_(r.textContent).indexOf(q) >= 0) && act.every(function (f) { var c = r.children[f.ci]; return c && c.textContent.trim() === f.sel.value; });
+        r.style.display = show ? '' : 'none'; if (show) n++;
+      });
+      cnt.textContent = (q || act.length) ? n + ' من ' + body.length : body.length + ' صف';
+    };
+    inp.addEventListener('input', apply); fl.forEach(function (f) { f.sel.addEventListener('change', apply); });
     Array.prototype.forEach.call(head.querySelectorAll('th'), function (th, ci) {
       if (!th.textContent.trim()) return;
       th.classList.add('tx-th'); th.setAttribute('role', 'button'); th.tabIndex = 0; th.title = 'فرز';
