@@ -750,6 +750,24 @@ body[data-tab="dash"] .wrap{overflow-x:hidden}
 /* خ١: منع التمدد الأفقي للصفحة على الجوال (المنصات والعقود وغيرها) — الجداول والأشرطة الداخلية تبقى تتمرر داخل مكانها */
 main.wrap{overflow-x:clip}
 @media (max-width:700px){.ph{flex-wrap:wrap;min-width:0}.ph>div{min-width:0}.ph h1{overflow-wrap:anywhere}}
+
+/* ===== الجداول الموحدة والنماذج (الهوية المعتمدة) ===== */
+.tx-bar{display:flex;align-items:center;gap:10px;margin:10px 0 6px;flex-wrap:wrap}
+.tx-s{flex:1 1 220px;max-width:360px;display:flex;align-items:center;gap:8px;border:1px solid var(--ln);background:var(--sf2);border-radius:12px;padding:0 12px;margin:0;color:var(--mu)}
+.tx-s input{border:0!important;background:transparent!important;min-height:38px!important;padding:6px 0!important;box-shadow:none!important;font-size:13.5px}
+.tx-n{font-size:12px;color:var(--mu)}
+th.tx-th{cursor:pointer;user-select:none;white-space:nowrap}th.tx-th:hover{color:var(--ink)}
+th.tx-th::after{content:"↕";opacity:.35;font-size:10px;margin-inline-start:4px}th.tx-th[data-dir=asc]::after{content:"▲";opacity:.9;color:var(--coral)}th.tx-th[data-dir=desc]::after{content:"▼";opacity:.9;color:var(--coral)}
+#view table tbody tr:hover td,#view table tr:hover td{background:var(--sf2)}
+#view table{border-collapse:collapse}
+#view th{position:sticky;top:0;background:var(--sf);z-index:1}
+/* النماذج: حقول أوضح ومسافات موحدة */
+label{color:var(--ink1);font-weight:600;font-size:12.5px}
+.modal>.card label{margin-top:12px}
+.modal>.card h2{font-size:18px}
+.msg{border-radius:12px}
+.toast{background:var(--ink)!important;color:var(--sf)!important;border-radius:12px!important}
+.empty .ei{color:var(--coral)}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
@@ -954,7 +972,7 @@ var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعا�
 function dayLabel(s, wd) { var p = String(s).slice(0, 10).split('-'); if (p.length < 3) return esc(s); var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); return (wd ? DAYS[d.getDay()] + ' ' : '') + Number(p[2]) + ' ' + MON_L[Number(p[1]) - 1]; }
 function stamp(s) { var p = String(s).slice(0, 10).split('-'); return '<div class="stamp"><b>' + Number(p[2]) + '</b><small>' + MON_S[Number(p[1]) - 1] + '</small></div>'; }
 function ini(n) { n = String(n || '').trim(); return esc(n.charAt(0) || '؟'); }
-function ph(title, sub, acts) { return '<div class="ph"><div><h1>' + title + '</h1>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>' + (S.tab === 'req' && S.side && S.side.indexOf('req') >= 0 && S.side.indexOf('leave') < 0 && canSec_('req') && canSec_('leave') ? '<div class="seg" role="tablist" style="margin-bottom:12px"><button type="button" class="' + (S.rqt !== 'leave' ? 'on' : '') + '" data-rqt="req">الطلبات</button><button type="button" class="' + (S.rqt === 'leave' ? 'on' : '') + '" data-rqt="leave">الإجازات</button></div>' : ''); }
+function ph(title, sub, acts) { return (S.dvBr && DVK.indexOf(S.tab) >= 0 ? '<div class="card" style="background:#E7F1EE;border-color:#CFE3DC;color:#2F6F5F;font-weight:600;font-size:13px">أرقام فرعك فقط' + (S.dvBrNote ? ' — ' + esc(S.dvBrNote) : '') + '. الأجزاء غير المقسّمة حسب الفرع (العقود والمتابعة والربحية) خاصة بالإدارة.</div>' : '') + '<div class="ph"><div><h1>' + title + '</h1>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>' + (S.tab === 'req' && S.side && S.side.indexOf('req') >= 0 && S.side.indexOf('leave') < 0 && canSec_('req') && canSec_('leave') ? '<div class="seg" role="tablist" style="margin-bottom:12px"><button type="button" class="' + (S.rqt !== 'leave' ? 'on' : '') + '" data-rqt="req">الطلبات</button><button type="button" class="' + (S.rqt === 'leave' ? 'on' : '') + '" data-rqt="leave">الإجازات</button></div>' : ''); }
 // الطلبات والإجازات صفحة وحدة (البند ١٨): شريط فوق الصفحتين
 function vReqL_(a) { if (S.rqt === 'leave') vLeave(a); else vReq(a); }
 document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-rqt]') : null; if (!b) return; S.rqt = b.dataset.rqt; go('req', 'keep'); });
@@ -1525,7 +1543,7 @@ function dvNorm_(d) {
 function dvApply_(d) { d = dvNorm_(dvClean_(d || {})); if (d.DV) DV = {folder: d.DV.folder || '', sheet: d.DV.sheet || '', list: d.DV.list || [], nt: d.DV.nt || {}}; if (d.DVN) DVN = {cancel: d.DVN.cancel || {}, short: d.DVN.short || ''}; if (d.DVD) DVD = d.DVD; if (d.DVI) DVI = d.DVI; if (d.ENG_DEF) ENG_DEF = d.ENG_DEF; if (d.KMAP) KMAP = d.KMAP; if (d.PROF) PROF = d.PROF; if (d.PROF_SRC) PROF_SRC = d.PROF_SRC; if (d.RFD) RFD = d.RFD; if (d.TRK) TRK = d.TRK; if (d.CMP) CMP = d.CMP; }
 function dvLoad_() {
   if (DVL.ok) return Promise.resolve(true);
-  if (!DVL.p) { var tk = S.t, st = DVL; st.p = call('dvData', S.t).then(function (d) { if (S.t !== tk || DVL !== st) return false; dvApply_(d || {}); st.ok = true; return true; }).catch(function (e) { st.p = null; throw e; }); }
+  if (!DVL.p) { var tk = S.t, st = DVL; st.p = call('dvData', S.t).then(function (d) { if (S.t !== tk || DVL !== st) return false; dvApply_(d || {}); S.dvBr = !!(d && d.brOnly); S.dvBrNote = d && d.DVD && d.DVD.note || ''; st.ok = true; return true; }).catch(function (e) { st.p = null; throw e; }); }
   return DVL.p;
 }
 function dvReset_() { if (DV0) dvApply_(JSON.parse(DV0)); DVL = {ok: false, p: null}; }
@@ -1999,7 +2017,7 @@ function vSys() {
     $('view').innerHTML = ph('النظام', 'للمالك فقط · الصلاحيات وحالة التشغيل والسجل') + bento +
       '<div class="cols"><div><div class="card"><div class="sec-h"><h2>المستخدمين والصلاحيات</h2><button class="lnk" data-go="set">تعيين الرموز</button></div>' + users +
       '<p class="muted" style="margin:12px 0 0;font-size:12.5px">الدخول برمز مشفّر: المالك من 6 إلى 8 أرقام والباقي من 4 إلى 8 · 5 محاولات خاطئة تقفل 15 دقيقة · 10 في اليوم تقفل الموظف 24 ساعة وتوصلك تنبيه · القفل ما يمس الأجهزة اللي دخل منها صاحب الحساب قبل · الجلسة تنتهي بعد ساعتين بدون استخدام أو 12 ساعة من الدخول.</p></div>' + '<div class="card" id="pmc">' + skel() + '</div></div>' +
-      '<div><div class="card mon" id="monc">' + skel() + '</div><div class="card mon" id="usrc">' + skel() + '</div><div class="card" id="hlc">' + skel() + '</div><div class="card"><div class="sec-h"><h2>السجل</h2></div><div class="chips" role="tablist" aria-label="تصفية السجل">' +
+      '<div><div class="card mon" id="monc">' + skel() + '</div><div class="card mon" id="usrc">' + skel() + '</div><div class="card mon" id="ebrc">' + skel() + '</div><div class="card" id="hlc">' + skel() + '</div><div class="card"><div class="sec-h"><h2>السجل</h2></div><div class="chips" role="tablist" aria-label="تصفية السجل">' +
       [['ops', 'العمليات'], ['man', 'التعديلات اليدوية'], ['in', 'الدخول'], ['all', 'الكل']].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (S.lf === o[0]) + '" class="' + (S.lf === o[0] ? 'on' : '') + '" data-lf="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
       '</div><div id="lgl"></div></div></div></div>';
     var rows = lg.filter(function (r) { return S.lf === 'all' || lgKind_(r) === S.lf; }).slice(0, 100), day = '', h = '';
@@ -2009,7 +2027,7 @@ function vSys() {
       h += '<div class="row"><div class="rx" style="flex:1"><b' + (m ? ' style="color:var(--r)"' : '') + '>' + esc(r.act) + (r.det ? ' <span style="font-weight:500">— ' + esc(r.det) + '</span>' : '') + '</b><small>' + esc(r.user) + (m ? ' · تعديل مباشر في ملف البيانات من خارج النظام' : '') + '</small></div><div class="muted" style="font-size:12.5px;white-space:nowrap">' + esc(r.at.slice(11)) + '</div></div>';
     });
     $('lgl').innerHTML = h || empty('check', 'ما فيه شي في هذي القائمة');
-    monCenter_(); usersCard_(); sysHealth_(); sysPerms_();
+    monCenter_(); usersCard_(); empBrCard_(); sysHealth_(); sysPerms_();
     Array.prototype.forEach.call(document.querySelectorAll('#view [data-lf]'), function (b) { b.onclick = function () { S.lf = b.dataset.lf; vSys(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#view [data-go]'), function (b) { b.onclick = function () { go(b.dataset.go); }; });
   }).catch(fail);
@@ -3733,6 +3751,54 @@ function vSet() {
 
 
 
+
+// ===== الجداول الموحدة: بحث وفرز وتصفية لكل جدول في النظام (مشروع التطوير — الهوية المعتمدة) =====
+// يشتغل تلقائياً على أي جدول فيه 6 صفوف أو أكثر. الجدول اللي ما يبي تحسين يتعلّم data-plain
+function tnorm_(v) { return String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase().trim(); }
+function tnum_(v) { var t = tnorm_(v).replace(/[,٬\s]/g, '').replace(/[^\d.\-]/g, ''); return t && !isNaN(Number(t)) && /\d/.test(t) ? Number(t) : null; }
+function tEnhance_(root) {
+  Array.prototype.forEach.call((root || document).querySelectorAll('#view table:not([data-plain]):not([data-tx])'), function (tb) {
+    var rows = Array.prototype.slice.call(tb.querySelectorAll('tr')), head = rows[0];
+    if (!head || !head.querySelector('th')) return;
+    var body = rows.slice(1).filter(function (r) { return !r.querySelector('th') && !/\bsep\b/.test(r.className); });
+    tb.setAttribute('data-tx', '1');
+    if (body.length < 6) return;
+    var bar = document.createElement('div'); bar.className = 'tx-bar';
+    bar.innerHTML = '<label class="tx-s">' + I('srch', 15) + '<input type="search" placeholder="ابحث في الجدول…" aria-label="بحث في الجدول"></label><span class="tx-n">' + body.length + ' صف</span>';
+    var host = tb.closest('.scroll,.tw,.dvtw') || tb; host.parentNode.insertBefore(bar, host);
+    var inp = bar.querySelector('input'), cnt = bar.querySelector('.tx-n');
+    inp.addEventListener('input', function () {
+      var q = tnorm_(inp.value), n = 0;
+      body.forEach(function (r) { var show = !q || tnorm_(r.textContent).indexOf(q) >= 0; r.style.display = show ? '' : 'none'; if (show) n++; });
+      cnt.textContent = q ? n + ' من ' + body.length : body.length + ' صف';
+    });
+    Array.prototype.forEach.call(head.querySelectorAll('th'), function (th, ci) {
+      if (!th.textContent.trim()) return;
+      th.classList.add('tx-th'); th.setAttribute('role', 'button'); th.tabIndex = 0; th.title = 'فرز';
+      var sort = function () {
+        var dir = th.dataset.dir === 'asc' ? 'desc' : 'asc';
+        Array.prototype.forEach.call(head.querySelectorAll('th'), function (x) { delete x.dataset.dir; });
+        th.dataset.dir = dir;
+        var parent = body[0].parentNode, cell = function (r) { var c = r.children[ci]; return c ? c.textContent : ''; };
+        body.sort(function (a, b) { var x = cell(a), y = cell(b), nx = tnum_(x), ny = tnum_(y), r = (nx !== null && ny !== null) ? nx - ny : tnorm_(x).localeCompare(tnorm_(y), 'ar'); return dir === 'asc' ? r : -r; });
+        body.forEach(function (r) { parent.appendChild(r); });
+      };
+      th.addEventListener('click', sort); th.addEventListener('keydown', function (e) { if (e.key === 'Enter') sort(); });
+    });
+  });
+}
+(function () { var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(function () { tEnhance_(document); }, 120); }); document.addEventListener('DOMContentLoaded', function () { var v = document.getElementById('app'); if (v) mo.observe(v, {childList: true, subtree: true}); }); })();
+// ===== فروع الموظفين: المالك يربط كل موظف بفرعه (مدير الفرع يشوف موظفي فرعه فقط) =====
+function empBrCard_() {
+  var box = $('ebrc'); if (!box) return;
+  call('empBranches', S.t).then(function (d) {
+    if (!$('ebrc')) return;
+    var opt = function (v) { return '<option value="">الإدارة والمصنع</option>' + Object.keys(d.branches).map(function (b) { return '<option value="' + b + '"' + (v === b ? ' selected' : '') + '>' + esc(d.branches[b]) + '</option>'; }).join(''); };
+    box.innerHTML = '<div class="mh"><h2>فروع الموظفين</h2><span class="muted" style="font-size:12px">مدير الفرع يشوف موظفي فرعه وإجازاتهم فقط، بدون الرواتب</span></div><div class="tw"><table><thead><tr><th>الرقم</th><th>الموظف</th><th>الوظيفة</th><th>الفرع</th></tr></thead><tbody>' +
+      d.emps.map(function (e) { return '<tr><td>' + esc(e.id) + '</td><td><b>' + esc(e.name) + '</b></td><td>' + esc(e.job || '') + '</td><td><select data-eb="' + esc(e.id) + '" style="min-height:36px;padding:4px 10px">' + opt(e.branch) + '</select></td></tr>'; }).join('') + '</tbody></table></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-eb]'), function (sel) { sel.onchange = function () { sel.disabled = true; call('empSetBranch', S.t, sel.dataset.eb, sel.value).then(function () { sel.disabled = false; toast('انحفظ فرع الموظف'); }).catch(function (e) { sel.disabled = false; toast(e.message); }); }; });
+  }).catch(function (e) { if ($('ebrc')) $('ebrc').innerHTML = '<div class="mh"><h2>فروع الموظفين</h2></div>' + empty('alert', 'تعذّر جلب الموظفين', esc(e.message)); });
+}
 // ===== الصفحة الرئيسية بالأعمدة الثلاثة — «توقيع شواطئ النخيل» المعتمد: الوارد · الملخص والمسار · الطاقم وPalm AI =====
 function h3Skel_() { return '<div style="padding:18px"><div class="sk" style="height:18px;width:50%"></div><div class="sk" style="height:60px;margin-top:14px"></div><div class="sk" style="height:60px;margin-top:10px"></div></div>'; }
 function h3Fill_() {
