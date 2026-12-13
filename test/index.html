@@ -2223,7 +2223,7 @@ function vSalla() {
     var d = C.salla; if (S.tab !== tab || !d) return;
     if (d.none) { $('view').innerHTML = ph('سلة', 'متجر الجملة') + '<div class="card">' + empty('receipt', 'ما وصل ملف سلة بعد', 'يتحدّث كل صباح من موصل سلة.') + '</div>'; return; }
     var st = function (s) { return '<span class="st" style="background:#EEF0F3;color:var(--ink)">' + esc(s) + '</span>'; };
-    var bento = '<div class="bento"><div class="bx gold"><small>أمس</small><b>' + n2(d.yTotal || 0) + ' <span>ر.س · ' + pl_(d.yCount || 0, 'req') + '</span></b></div>' +
+    var bento = (d.stale ? '<div class="card" style="border-color:#F3C3C7;background:#FFF8F8;color:#B42318;font-weight:700;display:flex;gap:8px;align-items:center">' + I('alert', 18) + ' بيانات سلة قديمة — آخر تحديث ' + esc(d.updatedAt || d.fileAt || '؟') + (d.ageTxt ? ' (' + esc(d.ageTxt) + ')' : '') + '. الأرقام تحت ليست مباشرة.</div>' : '') + '<div class="bento"><div class="bx gold"><small>أمس</small><b>' + n2(d.yTotal || 0) + ' <span>ر.س · ' + pl_(d.yCount || 0, 'req') + '</span></b></div>' +
       '<div class="bx"><small>من بداية الشهر</small><b>' + n2(d.monthTotal || 0) + ' <span>ر.س · ' + pl_(d.monthCount || 0, 'req') + '</span></b></div>' +
       '<div class="bx"><small>سلات متروكة</small><b' + ((d.carts || []).length ? ' style="color:var(--a)"' : '') + '>' + (d.carts || []).length + ' <span>· ' + n2((d.carts || []).reduce(function (s, c) { return s + (c.total || 0); }, 0)) + ' ر.س</span></b></div>' +
       '<div class="bx"><small>بانتظار التنفيذ</small><b>' + (d.orders || []).filter(function (o) { return !/تم التنفيذ|مكتمل|ملغي|تم التوصيل/.test(o.status); }).length + ' <span>طلب</span></b></div></div>';
