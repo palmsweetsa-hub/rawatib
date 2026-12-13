@@ -618,6 +618,24 @@ body[data-tab=tasks] .kpi:nth-child(4){background:#E7F5EC}body[data-tab=tasks] .
 .pxg{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pxh{font-size:13.5px;color:var(--gd3);margin:2px 0 4px}
 @media(max-width:700px){.pxg{grid-template-columns:1fr}}
 .ccq-st{align-self:flex-start;margin:0!important;max-width:100%!important}.ccq-h b{flex:1;min-width:0}
+
+/* ===== مركز المراقبة (مشروع التطوير — بألوان التصميم المعتمد «توقيع شواطئ النخيل») ===== */
+.mon{--m-ok:#3F8A74;--m-okb:#E7F1EE;--m-w:#B97C1E;--m-wb:#FBF0DC;--m-f:#D9525C;--m-fb:#FDEBEC;--m-ln:#E8DFCF;--m-ln2:#F0E9DC;--m-mu:#7A766E;--m-ink:#2B2C2B}
+.mon .mh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mon .mh h2{margin:0;display:flex;align-items:center;gap:10px}.mon .mh h2::before{content:"";width:18px;height:4px;border-radius:4px;background:#F16B74}
+.mon .ov{margin-inline-start:auto;border-radius:20px;padding:4px 12px;font-size:12.5px;font-weight:700}
+.mon .ov.ok{background:var(--m-okb);color:var(--m-ok)}.mon .ov.warn{background:var(--m-wb);color:var(--m-w)}.mon .ov.fail{background:var(--m-fb);color:var(--m-f)}
+.mon .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.mon .mi{border:1px solid var(--m-ln);border-radius:14px;padding:10px 12px;background:#fff;min-width:0}
+.mon .mi .a{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;color:var(--m-ink)}
+.mon .mi .a i{width:8px;height:8px;border-radius:50%;flex:none}.mon .mi .a small{margin-inline-start:auto;font-weight:500;color:var(--m-mu);font-size:11px;white-space:nowrap}
+.mon .mi .b{font-size:12px;color:var(--m-mu);margin-top:4px;line-height:1.7;overflow-wrap:anywhere}
+.mon .mi.fail{border-color:#F3C3C7;background:#FFF8F8}.mon .mi.stale{border-color:#F3C3C7}.mon .mi.late,.mon .mi.none{border-color:#EED9B0}
+.mon i.ok{background:var(--m-ok)}i.mo-late,.mon i.late,.mon i.none{background:#E2A13B}.mon i.stale,.mon i.fail{background:#F16B74}.mon i.run{background:#67D4F0}
+.mon .mst{font-size:12.5px;font-weight:700;color:var(--m-ink);margin:16px 0 0}
+.mon .mq{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.mon .mq div{flex:1 1 150px;border:1px solid var(--m-ln2);border-radius:12px;padding:8px 10px;font-size:11.5px;color:var(--m-mu)}.mon .mq b{display:block;font-size:17px;color:var(--m-ink)}
+.mon .bar{height:6px;border-radius:6px;background:var(--m-ln2);overflow:hidden;margin-top:6px}.mon .bar i{display:block;height:100%;background:#2B2C2B;border-radius:6px}
+.mon table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}.mon td,.mon th{padding:6px 8px;border-bottom:1px solid var(--m-ln2);text-align:right;vertical-align:top}.mon th{color:var(--m-mu);font-weight:600}
+.mon .tw{overflow-x:auto}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
@@ -1867,7 +1885,7 @@ function vSys() {
     $('view').innerHTML = ph('النظام', 'للمالك فقط · الصلاحيات وحالة التشغيل والسجل') + bento +
       '<div class="cols"><div><div class="card"><div class="sec-h"><h2>المستخدمين والصلاحيات</h2><button class="lnk" data-go="set">تعيين الرموز</button></div>' + users +
       '<p class="muted" style="margin:12px 0 0;font-size:12.5px">الدخول برمز مشفّر: المالك من 6 إلى 8 أرقام والباقي من 4 إلى 8 · 5 محاولات خاطئة تقفل 15 دقيقة · 10 في اليوم تقفل الموظف 24 ساعة وتوصلك تنبيه · القفل ما يمس الأجهزة اللي دخل منها صاحب الحساب قبل · الجلسة تنتهي بعد ساعتين بدون استخدام أو 12 ساعة من الدخول.</p></div>' + '<div class="card" id="pmc">' + skel() + '</div></div>' +
-      '<div><div class="card" id="hlc">' + skel() + '</div><div class="card"><div class="sec-h"><h2>السجل</h2></div><div class="chips" role="tablist" aria-label="تصفية السجل">' +
+      '<div><div class="card mon" id="monc">' + skel() + '</div><div class="card" id="hlc">' + skel() + '</div><div class="card"><div class="sec-h"><h2>السجل</h2></div><div class="chips" role="tablist" aria-label="تصفية السجل">' +
       [['ops', 'العمليات'], ['man', 'التعديلات اليدوية'], ['in', 'الدخول'], ['all', 'الكل']].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (S.lf === o[0]) + '" class="' + (S.lf === o[0] ? 'on' : '') + '" data-lf="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
       '</div><div id="lgl"></div></div></div></div>';
     var rows = lg.filter(function (r) { return S.lf === 'all' || lgKind_(r) === S.lf; }).slice(0, 100), day = '', h = '';
@@ -1877,7 +1895,7 @@ function vSys() {
       h += '<div class="row"><div class="rx" style="flex:1"><b' + (m ? ' style="color:var(--r)"' : '') + '>' + esc(r.act) + (r.det ? ' <span style="font-weight:500">— ' + esc(r.det) + '</span>' : '') + '</b><small>' + esc(r.user) + (m ? ' · تعديل مباشر في ملف البيانات من خارج النظام' : '') + '</small></div><div class="muted" style="font-size:12.5px;white-space:nowrap">' + esc(r.at.slice(11)) + '</div></div>';
     });
     $('lgl').innerHTML = h || empty('check', 'ما فيه شي في هذي القائمة');
-    sysHealth_(); sysPerms_();
+    monCenter_(); sysHealth_(); sysPerms_();
     Array.prototype.forEach.call(document.querySelectorAll('#view [data-lf]'), function (b) { b.onclick = function () { S.lf = b.dataset.lf; vSys(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#view [data-go]'), function (b) { b.onclick = function () { go(b.dataset.go); }; });
   }).catch(fail);
@@ -3595,6 +3613,37 @@ function vSet() {
     $('spb').onclick = function () { var b = this; if (!/^\d{4,8}$/.test($('sp').value)) return msg('spm', 'الرمز من 4 إلى 8 أرقام'); busy(b, true); call('resetUserPin', S.t, Number($('su').value), $('sp').value).then(function () { busy(b, false); $('sp').value = ''; msg('spm', 'انحفظ الرمز', true); }).catch(function (e) { busy(b, false); msg('spm', e.message); }); };
     $('mypin').onclick = function () { pinModal(false); };
   }).catch(fail);
+}
+
+// ===== مركز المراقبة: حالة كل المهام الآلية ومصادر البيانات من مكان واحد (مشروع التطوير — المرحلة د) =====
+var MON_ST = {ok: 'سليم', late: 'متأخر', stale: 'متوقف', none: 'ما فيه بيانات', fail: 'خطأ', run: 'يعمل الآن'};
+function monCenter_() {
+  var box = $('monc'); if (!box) return;
+  call('monitorBoard', S.t).then(function (m) {
+    if (!$('monc')) return;
+    var ov = {ok: 'كل شي سليم', warn: m.counts.warn + ' يحتاج انتباه', fail: m.counts.bad + ' متوقف أو فيه خطأ' + (m.counts.warn ? ' · ' + m.counts.warn + ' تنبيه' : '')}[m.overall];
+    var card = function (x, sub) { var st = x.state || 'none'; return '<div class="mi ' + st + '"><div class="a"><i class="' + st + '"></i>' + esc(x.name) + '<small>' + (MON_ST[st] || st) + '</small></div><div class="b">' + sub + '</div></div>'; };
+    var src = m.sources.map(function (x) {
+      var sub = (x.at ? 'آخر تحديث ' + esc(x.at) + (x.ageTxt ? ' (' + esc(x.ageTxt) + ')' : '') : 'ما وصل تحديث') + ' · ' + esc(x.layer) +
+        (x.note ? '<br>' + esc(x.note) : '') + (x.err ? '<br><b style="color:var(--m-f)">' + esc(x.err) + '</b>' : '') + (x.dup > 1 ? '<br>نسخ مكررة بنفس الاسم: ' + x.dup : '');
+      return card(x, sub);
+    }).join('');
+    var jobs = m.jobs.map(function (j) {
+      var sub = (j.lastOk ? 'آخر نجاح ' + esc(j.lastOk) + (j.ageTxt ? ' (' + esc(j.ageTxt) + ')' : '') : 'ما سجّل نجاح بعد') +
+        (j.lastFail ? '<br>آخر فشل ' + esc(j.lastFail) + (j.err ? ' — ' + esc(j.err) : '') : '') + (j.ms ? '<br>مدة آخر تشغيلة ' + Math.round(j.ms / 100) / 10 + ' ث' : '');
+      return card(j, sub);
+    }).join('');
+    var q = m.quota || {}, pct = Math.min(100, Math.round((q.usedMin || 0) / (q.limitMin || 90) * 100)), db = m.db || {};
+    var rec = (m.recent || []).map(function (r) { return '<tr><td>' + esc(r.at) + '</td><td>' + esc((m.jobs.filter(function (j) { return j.id === r.job; })[0] || {name: r.job}).name) + '</td><td style="color:' + (r.status === 'ok' ? 'var(--m-ok)' : 'var(--m-f)') + ';font-weight:700">' + (r.status === 'ok' ? 'نجحت' : 'فشلت') + '</td><td>' + Math.round(r.ms / 100) / 10 + ' ث</td><td>' + esc(r.note) + '</td></tr>'; }).join('');
+    box.innerHTML = '<div class="mh"><h2>مركز المراقبة</h2><span class="muted" style="font-size:12px">' + esc(m.env) + ' · تحدّث ' + esc(String(m.now).slice(11)) + '</span><span class="ov ' + m.overall + '">' + ov + '</span></div>' +
+      '<div class="mst">مصادر البيانات — آخر تحديث ناجح</div><div class="mg">' + src + '</div>' +
+      '<div class="mst">المهام الآلية في الخادم</div><div class="mg">' + jobs + '</div>' +
+      '<div class="mq"><div>زمن المهام الآلية اليوم<b>' + (q.usedMin || 0) + ' من ' + (q.limitMin || 90) + ' دقيقة</b><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div>قاعدة البيانات<b>' + (db.err ? 'خطأ' : (Math.round((db.ms || 0) / 100) / 10) + ' ث للقراءة') + '</b>' + (db.cellsPct !== undefined ? 'المستخدم ' + db.cellsPct + '٪ من حد الخلايا' : '') + '</div>' +
+      '<div>تشغيلات اليوم<b>' + (q.runs || 0) + '</b>' + (q.fails ? '<span style="color:var(--m-f)">منها ' + q.fails + ' فاشلة</span>' : 'بدون فشل') + '</div></div>' +
+      (rec ? '<details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px">سجل التشغيل (آخر ' + (m.recent || []).length + ')</summary><div class="tw"><table><thead><tr><th>الوقت</th><th>المهمة</th><th>النتيجة</th><th>المدة</th><th>ملاحظة</th></tr></thead><tbody>' + rec + '</tbody></table></div></details>' : '') +
+      '<p class="muted" style="font-size:11.5px;margin:10px 0 0">أي مصدر متوقف أو مهمة فاشلة تنضاف تلقائياً مهمة عاجلة لك في قسم المهام، مرة وحدة باليوم.</p>';
+  }).catch(function (e) { if ($('monc')) $('monc').innerHTML = '<div class="mh"><h2>مركز المراقبة</h2></div>' + empty('alert', 'تعذّر جلب حالة المراقبة', esc(e.message)); });
 }
 // ===== النظام: حالة التشغيل + الصلاحيات + النسخ الاحتياطي =====
 function hAge_(s) { if (!s) return 1e9; var p = String(s).replace(' ', 'T'); var d = new Date(p + ':00'); return isNaN(d) ? 1e9 : (Date.now() - d.getTime()) / 36e5; }
