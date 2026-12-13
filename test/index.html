@@ -3778,7 +3778,8 @@ function tEnhance_(root) {
     if (body.length >= 12) Array.prototype.forEach.call(head.querySelectorAll('th'), function (th, ci) {
       var name = th.textContent.trim(); if (!name) return;
       var vals = {}; body.forEach(function (r) { var c = r.children[ci]; var t = c ? c.textContent.trim() : ''; if (t && t.length <= 30) vals[t] = (vals[t] || 0) + 1; });
-      var ks = Object.keys(vals); if (ks.length < 2 || ks.length > 10 || ks.reduce(function (a, k) { return a + vals[k]; }, 0) < body.length * 0.8) return;
+      var ks = Object.keys(vals); if (ks.filter(function (k) { return tnum_(k) !== null; }).length > ks.length / 2) return; // أعمدة المبالغ والأرقام لا تُفلتر
+      if (ks.length < 2 || ks.length > 10 || ks.reduce(function (a, k) { return a + vals[k]; }, 0) < body.length * 0.8) return;
       var sel = document.createElement('select'); sel.className = 'tx-f'; sel.setAttribute('aria-label', 'تصفية حسب ' + name);
       sel.innerHTML = '<option value="">' + esc(name) + ': الكل</option>' + ks.sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + vals[k] + ')</option>'; }).join('');
       bar.insertBefore(sel, cnt); fl.push({ci: ci, sel: sel});
