@@ -746,6 +746,10 @@ body.in{padding-top:26px}
 .fnav .bdot,.side .bdot{background:var(--coral)}
 body[data-tab="dash"] .wrap{overflow-x:hidden}
 @media (max-width:700px){body.in{padding-top:38px}}
+
+/* خ١: منع التمدد الأفقي للصفحة على الجوال (المنصات والعقود وغيرها) — الجداول والأشرطة الداخلية تبقى تتمرر داخل مكانها */
+main.wrap{overflow-x:clip}
+@media (max-width:700px){.ph{flex-wrap:wrap;min-width:0}.ph>div{min-width:0}.ph h1{overflow-wrap:anywhere}}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
