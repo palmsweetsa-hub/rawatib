@@ -731,6 +731,13 @@ body[data-tab="dash"] .wrap{max-width:none;padding:0}
  .h3c{display:flex;flex-direction:column}.h3mid{order:1}.h3in{order:2;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}.h3cr{order:3;background:transparent}
  .h3cr .cs{background:var(--sf);margin:14px 12px 0;border:1px solid var(--ln);border-radius:20px;padding-bottom:12px}
 }
+
+/* مربع البحث في القائمة بنمط شريط الأوامر المعتمد */
+.side .new{background:var(--sf2)!important;border:1px solid var(--ln)!important;color:var(--mu)!important;border-radius:12px!important;justify-content:flex-start!important;font-weight:500!important;box-shadow:none!important}
+.side .new kbd,.side .new small{font-family:'PMono',monospace;font-size:10.5px;border:1px solid var(--ln);border-radius:5px;padding:1px 6px;background:#fff;color:var(--mu)}
+/* خ٢: شريط «نسخة تجربة» ما يغطي أول سطر (التجربة فقط) */
+body.in{padding-top:26px}
+@media (min-width:960px){.h3in,.h3cr{top:26px;height:calc(100vh - 26px)}}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
