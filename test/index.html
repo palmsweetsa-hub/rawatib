@@ -636,6 +636,54 @@ body[data-tab=tasks] .kpi:nth-child(4){background:#E7F5EC}body[data-tab=tasks] .
 .mon .bar{height:6px;border-radius:6px;background:var(--m-ln2);overflow:hidden;margin-top:6px}.mon .bar i{display:block;height:100%;background:#2B2C2B;border-radius:6px}
 .mon table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}.mon td,.mon th{padding:6px 8px;border-bottom:1px solid var(--m-ln2);text-align:right;vertical-align:top}.mon th{color:var(--m-mu);font-weight:600}
 .mon .tw{overflow-x:auto}
+/* ===================== هوية «توقيع شواطئ النخيل» — التصميم المعتمد 8 ديسمبر 2026 =====================
+   المرجع: Palm_Beaches_Approved_Homepage.html. الألوان الأربعة: الكريمي #F4EEE4 · الفحمي #414241 · المرجاني #F16B74 · المريمي #93BFB2
+   هذه الطبقة تعيد تعريف متغيرات النظام كله، فكل الصفحات تتوحد على نفس الهوية بدون تغيير وظائفها. */
+@font-face{font-family:'PMono';src:url(fonts/mono-400.woff2) format('woff2');font-weight:400;font-display:swap}
+:root{--n:#2B2C2B;--n2:#414241;--gd:#F16B74;--gd2:#FDEBEC;--gd3:#D9525C;--cr:#F4EEE4;--ink:#2B2C2B;--mu:#7A766E;--ln:#E8DFCF;--line:#E8DFCF;--bg:#F4EEE4;
+  --b:#2F6F5F;--b2:#E7F1EE;--g:#3F8A74;--g2:#E7F1EE;--r:#D9525C;--r2:#FDEBEC;--a:#B97C1E;--a2:#FBF0DC;
+  --sf:#FFFBF3;--sf2:#FBF6EC;--ln2:#F0E9DC;--ink1:#414241;--coral:#F16B74;--sage:#93BFB2;--sage2:#2F6F5F;--pg:#16181B;--cy:#67D4F0}
+*{font-family:'IBM Plex Sans Arabic',system-ui,Tahoma,Arial,sans-serif}
+body{background:var(--cr);color:var(--ink1);-webkit-font-smoothing:antialiased}
+.num,td,.bx b,.kpi .v{font-feature-settings:"tnum" 1}
+/* البطاقات والعناوين */
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px}
+.modal>.card{background:var(--sf)}
+.sec-h h2::before,.card>h2:first-child::before{content:"";display:inline-block;width:18px;height:4px;border-radius:4px;background:var(--coral);margin-inline-end:4px;flex:none}
+.ph h1{color:var(--ink);font-weight:700;letter-spacing:-.2px}
+/* الأزرار */
+.btn{background:var(--ink);color:var(--sf);border-radius:14px;font-weight:600}
+.btn.l{background:#fff;color:var(--ink);border:1px solid var(--ln)}.btn.l:hover{border-color:var(--ink1)}
+.btn.gd{background:var(--coral);color:#fff}.btn.g{background:var(--g)}.btn.r{background:var(--r)}
+button.lnk,a.lnk.pl{border-color:var(--ln);background:#fff;color:var(--ink);border-radius:10px}
+button.lnk:hover,a.lnk.pl:hover{border-color:var(--ink1)}
+.chips button.on,.seg button.on,.ochips button.on{background:var(--ink)!important;color:var(--sf)!important;border-color:var(--ink)!important}
+input,select,textarea{border-color:var(--ln);background:#fff;border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink1);box-shadow:0 0 0 3px rgba(241,107,116,.18)}
+input[type=checkbox]{accent-color:var(--ink)}
+/* الجداول */
+table th{color:var(--mu);font-weight:600}
+table tr td,table tr th{border-color:var(--ln2)}
+/* القائمة الجانبية بهوية التصميم المعتمد (فاتحة، والنشط فحمي بعلامة مرجانية) */
+@media (min-width:960px){
+.side{background:var(--sf);color:var(--ink1);border-inline-end:1px solid var(--ln);box-shadow:none}
+.side .brand{border-bottom:1px solid var(--ln)}.side .brand img{display:none}
+.side .brand::before{content:"";width:38px;height:34px;flex:none;background:url(brand-heart.svg) center/contain no-repeat}
+.side .brand b{color:var(--ink);font-weight:700}.side .brand small{color:var(--mu)}
+.side .si{color:var(--ink1);font-weight:500}
+.side .si svg{color:var(--mu)}
+.side .si:hover{background:var(--sf2);color:var(--ink)}
+.side .si.on{background:var(--ink);color:var(--sf);font-weight:600;box-shadow:inset -3px 0 0 var(--coral)}
+.side .si.on svg{color:var(--sf)}
+.side .sgl{color:var(--mu);opacity:1}
+.side .who{border-top:1px solid var(--ln)}.side .who b{color:var(--ink)}.side .who small{color:var(--mu)}
+.side .who .ib{color:var(--ink1);border-color:var(--ln)}
+}
+/* شاشة الدخول والبطاقة الرئيسية الداكنة: فحمي بدل الكحلي */
+.hero,.navyc{background:var(--ink)!important}
+.login{background:var(--cr)}
+/* Palm AI: هوية تقنية منفصلة (داكن + سماوي) */
+.palm-ai{background:var(--pg);color:#C8D2DC;border-radius:20px}.palm-ai b.pm{font-family:'PMono',monospace;color:var(--cy);font-weight:400}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
