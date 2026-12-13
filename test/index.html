@@ -856,7 +856,7 @@ function greet() { var h = new Date().getHours(); return h < 12 ? 'صباح ال
 function showLogin(err) {
   document.body.classList.remove('in');
   $('app').innerHTML = '<div class="login"><div class="lg-top"><img src="logo-w.png" alt=""><b>شواطئ النخيل</b><small>النظام الموحد</small></div>' +
-    '<div class="card"><label for="lu" style="margin-top:0">رقم المستخدم</label><input id="lu" inputmode="numeric" maxlength="1" autocomplete="off" enterkeyhint="next">' +
+    '<div class="card"><label for="lu" style="margin-top:0">رقم المستخدم</label><input id="lu" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="next">' +
     '<label for="lp">الرمز السري</label><input id="lp" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" enterkeyhint="go">' +
     '<button class="btn" id="lb">دخول</button><div id="lm" class="msg"></div></div></div>';
   if (err) msg('lm', err);
@@ -1885,7 +1885,7 @@ function vSys() {
     $('view').innerHTML = ph('النظام', 'للمالك فقط · الصلاحيات وحالة التشغيل والسجل') + bento +
       '<div class="cols"><div><div class="card"><div class="sec-h"><h2>المستخدمين والصلاحيات</h2><button class="lnk" data-go="set">تعيين الرموز</button></div>' + users +
       '<p class="muted" style="margin:12px 0 0;font-size:12.5px">الدخول برمز مشفّر: المالك من 6 إلى 8 أرقام والباقي من 4 إلى 8 · 5 محاولات خاطئة تقفل 15 دقيقة · 10 في اليوم تقفل الموظف 24 ساعة وتوصلك تنبيه · القفل ما يمس الأجهزة اللي دخل منها صاحب الحساب قبل · الجلسة تنتهي بعد ساعتين بدون استخدام أو 12 ساعة من الدخول.</p></div>' + '<div class="card" id="pmc">' + skel() + '</div></div>' +
-      '<div><div class="card mon" id="monc">' + skel() + '</div><div class="card" id="hlc">' + skel() + '</div><div class="card"><div class="sec-h"><h2>السجل</h2></div><div class="chips" role="tablist" aria-label="تصفية السجل">' +
+      '<div><div class="card mon" id="monc">' + skel() + '</div><div class="card mon" id="usrc">' + skel() + '</div><div class="card" id="hlc">' + skel() + '</div><div class="card"><div class="sec-h"><h2>السجل</h2></div><div class="chips" role="tablist" aria-label="تصفية السجل">' +
       [['ops', 'العمليات'], ['man', 'التعديلات اليدوية'], ['in', 'الدخول'], ['all', 'الكل']].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (S.lf === o[0]) + '" class="' + (S.lf === o[0] ? 'on' : '') + '" data-lf="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
       '</div><div id="lgl"></div></div></div></div>';
     var rows = lg.filter(function (r) { return S.lf === 'all' || lgKind_(r) === S.lf; }).slice(0, 100), day = '', h = '';
@@ -1895,7 +1895,7 @@ function vSys() {
       h += '<div class="row"><div class="rx" style="flex:1"><b' + (m ? ' style="color:var(--r)"' : '') + '>' + esc(r.act) + (r.det ? ' <span style="font-weight:500">— ' + esc(r.det) + '</span>' : '') + '</b><small>' + esc(r.user) + (m ? ' · تعديل مباشر في ملف البيانات من خارج النظام' : '') + '</small></div><div class="muted" style="font-size:12.5px;white-space:nowrap">' + esc(r.at.slice(11)) + '</div></div>';
     });
     $('lgl').innerHTML = h || empty('check', 'ما فيه شي في هذي القائمة');
-    monCenter_(); sysHealth_(); sysPerms_();
+    monCenter_(); usersCard_(); sysHealth_(); sysPerms_();
     Array.prototype.forEach.call(document.querySelectorAll('#view [data-lf]'), function (b) { b.onclick = function () { S.lf = b.dataset.lf; vSys(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#view [data-go]'), function (b) { b.onclick = function () { go(b.dataset.go); }; });
   }).catch(fail);
@@ -3615,6 +3615,58 @@ function vSet() {
   }).catch(fail);
 }
 
+
+// ===== إدارة المستخدمين: حساب لكل موظف، الدور والفروع والعمليات (مشروع التطوير — المرحلة و) =====
+var USR = null;
+function usersCard_() {
+  var box = $('usrc'); if (!box) return;
+  call('usersList', S.t).then(function (d) {
+    USR = d; if (!$('usrc')) return;
+    var br = function (b) { return !b || b === 'all' ? 'كل الفروع' : b.split(',').map(function (x) { return d.branches[x] || x; }).join('، '); };
+    var rows = d.users.map(function (u) {
+      var on = u.status === 'active';
+      return '<tr' + (on ? '' : ' style="opacity:.55"') + '><td><b>' + esc(u.id) + '</b></td><td><b>' + esc(u.name) + '</b>' + (u.job ? '<br><small class="muted">' + esc(u.job) + '</small>' : '') + '</td><td>' + esc(u.roleName) + '</td><td>' + esc(br(u.branches)) + '</td><td>' + (on ? '<span style="color:var(--m-ok);font-weight:700">فعّال</span>' : '<span style="color:var(--m-f);font-weight:700">موقوف</span>') + '</td><td style="white-space:nowrap">' +
+        (u.id === '1' ? '<small class="muted">المالك</small>' : '<button class="lnk" data-ue="' + esc(u.id) + '">تعديل</button> <button class="lnk" data-up="' + esc(u.id) + '">رمز مؤقت</button> <button class="lnk" data-us="' + esc(u.id) + '" data-on="' + (on ? 0 : 1) + '">' + (on ? 'إيقاف' : 'تفعيل') + '</button>') + '</td></tr>';
+    }).join('');
+    var ra = d.roleActs, am = Object.keys(d.acts);
+    var mtx = '<div class="tw"><table><thead><tr><th>الدور</th>' + am.map(function (a) { return '<th>' + esc(d.acts[a]) + '</th>'; }).join('') + '</tr></thead><tbody>' + Object.keys(ra).map(function (r) {
+      return '<tr><td><b>' + esc(d.roles[r]) + '</b></td>' + am.map(function (a) { return '<td><input type="checkbox" data-ra="' + r + '" data-a="' + a + '"' + (ra[r].indexOf(a) >= 0 ? ' checked' : '') + (a === 'view' ? ' disabled' : '') + '></td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+    box.innerHTML = '<div class="mh"><h2>إدارة المستخدمين</h2><span class="muted" style="font-size:12px">' + d.users.filter(function (u) { return u.status === 'active'; }).length + ' فعّال</span><button class="btn" id="uadd" style="margin-inline-start:auto">' + I('plus', 16) + ' مستخدم جديد</button></div>' +
+      '<div class="tw"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الدور</th><th>الفروع</th><th>الحالة</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="mst">العمليات المسموحة لكل دور</div>' + mtx + '<button class="btn l" id="rasv" style="margin-top:10px">حفظ العمليات</button><div id="ram" class="msg"></div>' +
+      '<p class="muted" style="font-size:11.5px;margin:10px 0 0">كل مستخدم يدخل برقمه ورمزه. الأقسام تنضبط من «جدول الصلاحيات» تحت لكل دور، ويقدر المالك يقيّد مستخدم محدد أكثر من دوره. أي تغيير في صلاحيات مستخدم يطلّعه من النظام ليدخل من جديد. كل عملية كتابة تنسجل في «سجل التدقيق» باسم المستخدم وفرعه.</p>';
+    $('uadd').onclick = function () { userModal_(null); };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ue]'), function (b) { b.onclick = function () { userModal_(USR.users.filter(function (u) { return u.id === b.dataset.ue; })[0]); }; });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-up]'), function (b) { b.onclick = function () { if (!confirm('تعطي المستخدم ' + b.dataset.up + ' رمز مؤقت جديد؟ رمزه الحالي يبطل وجلسته تنقفل.')) return; busy(b, true); call('userPin', S.t, b.dataset.up).then(function (r) { busy(b, false); pinShow_(b.dataset.up, r.pin); }).catch(function (e) { busy(b, false); toast(e.message); }); }; });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-us]'), function (b) { b.onclick = function () { var on = b.dataset.on === '1'; if (!on && !confirm('توقف المستخدم ' + b.dataset.us + '؟ ما يقدر يدخل لين تفعّله.')) return; busy(b, true); call('userStatus', S.t, b.dataset.us, on).then(function () { toast(on ? 'تفعّل المستخدم' : 'توقف المستخدم'); usersCard_(); }).catch(function (e) { busy(b, false); toast(e.message); }); }; });
+    $('rasv').onclick = function () { var bt = this, o = {}; Object.keys(ra).forEach(function (r) { o[r] = []; }); Array.prototype.forEach.call(box.querySelectorAll('[data-ra]'), function (c) { if (c.checked) o[c.dataset.ra].push(c.dataset.a); }); busy(bt, true); call('roleActsSave', S.t, o).then(function () { busy(bt, false); msg('ram', 'انحفظت العمليات', true); }).catch(function (e) { busy(bt, false); msg('ram', e.message); }); };
+  }).catch(function (e) { if ($('usrc')) $('usrc').innerHTML = '<div class="mh"><h2>إدارة المستخدمين</h2></div>' + empty('alert', 'تعذّر جلب المستخدمين', esc(e.message)); });
+}
+function pinShow_(id, pin) {
+  modal('<h2>الرمز المؤقت للمستخدم ' + esc(id) + '</h2><p class="muted">يظهر مرة وحدة فقط. أعطه للموظف بنفسك، وأول ما يدخل يُطلب منه يغيّره.</p><div style="font-size:30px;font-weight:700;letter-spacing:6px;text-align:center;direction:ltr;margin:14px 0">' + esc(pin) + '</div><button class="btn" onclick="this.closest(\'.modal,.ov,.mdl,[role=dialog]\') && this.closest(\'.modal,.ov,.mdl,[role=dialog]\').remove()">تم</button>');
+}
+function userModal_(u) {
+  var d = USR, isNew = !u; u = u || {name: '', role: 'branch', branches: '', job: '', secs: '', acts: ''};
+  var roles = Object.keys(d.roles).filter(function (r) { return r !== 'owner'; });
+  var brs = (u.branches || '').split(','), secs = (u.secs || '').split(',').filter(Boolean), acts = (u.acts || '').split(',').filter(Boolean);
+  var secBox = function (r) { return (d.allow[r] || []).map(function (s) { var inRole = (d.perms[r] || []).indexOf(s) >= 0; return '<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0;font-weight:500' + (inRole ? '' : ';opacity:.5') + '"><input type="checkbox" data-sc="' + s + '"' + (secs.indexOf(s) >= 0 ? ' checked' : '') + (inRole ? '' : ' disabled') + '>' + esc(d.names[s] || s) + '</label>'; }).join('') || '<span class="muted">ما فيه أقسام لهذا الدور</span>'; };
+  var dl = modal('<h2>' + (isNew ? 'مستخدم جديد' : 'تعديل المستخدم ' + esc(u.id)) + '</h2>' +
+    '<label>الاسم</label><input id="un" maxlength="60" value="' + esc(u.name) + '">' +
+    '<label>الوظيفة</label><input id="uj" maxlength="60" value="' + esc(u.job || '') + '">' +
+    '<label>الدور</label><select id="ur">' + roles.map(function (r) { return '<option value="' + r + '"' + (u.role === r ? ' selected' : '') + '>' + esc(d.roles[r]) + '</option>'; }).join('') + '</select>' +
+    '<label>الفروع</label><div id="ub">' + Object.keys(d.branches).map(function (b) { return '<label style="display:inline-flex;gap:6px;align-items:center;margin-inline-end:14px;font-weight:500"><input type="checkbox" data-br="' + b + '"' + (brs.indexOf(b) >= 0 || u.branches === 'all' ? ' checked' : '') + '>' + esc(d.branches[b]) + '</label>'; }).join('') + '</div><small class="muted">المحاسب وأمين المستودع يشوفون كل الفروع.</small>' +
+    '<label>تقييد الأقسام لهذا المستخدم (اختياري — بدون تحديد = كل أقسام دوره)</label><div id="usc">' + secBox(u.role) + '</div>' +
+    '<label>تقييد العمليات (اختياري)</label><div>' + Object.keys(d.acts).map(function (a) { return '<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0;font-weight:500"><input type="checkbox" data-ac="' + a + '"' + (acts.indexOf(a) >= 0 ? ' checked' : '') + '>' + esc(d.acts[a]) + '</label>'; }).join('') + '</div>' +
+    '<button class="btn" id="usv" style="margin-top:14px">' + (isNew ? 'إضافة وإصدار رمز مؤقت' : 'حفظ') + '</button><div id="usm" class="msg"></div>');
+  $('ur').onchange = function () { $('usc').innerHTML = secBox(this.value); };
+  $('usv').onclick = function () {
+    var b = this, pick = function (sel, k) { return Array.prototype.filter.call(document.querySelectorAll(sel), function (c) { return c.checked; }).map(function (c) { return c.dataset[k]; }); };
+    var p = {id: isNew ? 0 : u.id, name: $('un').value, job: $('uj').value, role: $('ur').value, branches: pick('[data-br]', 'br'), secs: pick('[data-sc]', 'sc'), acts: pick('[data-ac]', 'ac')};
+    busy(b, true);
+    call('userSave', S.t, p).then(function (r) { dl.remove(); usersCard_(); if (r.pin) pinShow_(r.id, r.pin); else toast('انحفظ المستخدم'); }).catch(function (e) { busy(b, false); msg('usm', e.message); });
+  };
+}
 // ===== مركز المراقبة: حالة كل المهام الآلية ومصادر البيانات من مكان واحد (مشروع التطوير — المرحلة د) =====
 var MON_ST = {ok: 'سليم', late: 'متأخر', stale: 'متوقف', none: 'ما فيه بيانات', fail: 'خطأ', run: 'يعمل الآن'};
 function monCenter_() {
