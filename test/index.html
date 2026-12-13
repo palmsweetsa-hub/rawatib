@@ -3230,17 +3230,20 @@ function vEmps(filter) {
         var jr = Object.keys(jb).map(function (k) { return {l: k, v: jb[k]}; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 4);
         return h6_({sm: true, kick: 'الفريق', num: on.length, unit: 'موظف على رأس العمل', sub: 'رواتبهم <em>' + n2(sal) + '</em> ر.س شهريًا' + (lv ? ' · <em>' + lv + '</em> في إجازة' : ''), cdTo: h6At_(iso), cdLabel: 'باقي على صرف رواتب ' + MON_L[nw.getMonth()] + '<b>يوم 1 ' + MON_L[pd.getMonth()] + '</b>', cdLate: 'اليوم يوم الصرف', mid: jr.length ? h6Rows_(jr, 'حسب الوظيفة') : ''}); })() +
       '<div id="ecq"></div><input id="eq" type="search" placeholder="ابحث بالاسم أو الرقم" value="' + esc(q) + '" style="margin-bottom:12px">' +
-      '<div class="chips">' + f.map(function (x) { return '<button data-f="' + x + '" class="' + (x === filter ? 'on' : '') + '">' + (x === 'ناقص' ? 'بيانات ناقصة' : x) + ' · ' + cnt(x) + '</button>'; }).join('') + '</div>' +
+      (S.ev === 'table' ? '' : '<div class="chips">' + f.map(function (x) { return '<button data-f="' + x + '" class="' + (x === filter ? 'on' : '') + '">' + (x === 'ناقص' ? 'بيانات ناقصة' : x) + ' · ' + cnt(x) + '</button>'; }).join('') + '</div>') +
+      '<div class="chips evw" role="tablist" style="margin-top:-4px">' + [['list', 'قائمة'], ['table', 'جدول']].map(function (v) { return '<button type="button" role="tab" data-ev="' + v[0] + '" aria-selected="' + ((S.ev || 'list') === v[0]) + '" class="' + ((S.ev || 'list') === v[0] ? 'on' : '') + '">' + v[1] + '</button>'; }).join('') + '</div>' +
+      (S.ev === 'table' ? '<div class="card" style="padding:12px 16px"><div class="tw"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الوظيفة</th><th>الفرع</th><th>الحالة</th><th>الراتب</th></tr></thead><tbody>' + list.map(function (e) { return '<tr class="clk" data-id="' + e.id + '"><td>' + e.id + '</td><td><b>' + esc(e.short || e.name) + '</b></td><td>' + esc(String(e.job || '').trim() || 'بدون') + '</td><td>' + ({b1: 'العزيزية', b2: 'المطار'}[e.branch] || 'الإدارة والمصنع') + '</td><td>' + esc(e.status) + '</td><td>' + (e.salary !== undefined && e.salary !== '' ? n2(e.salary) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' :
       '<div class="card" style="padding:4px 16px">' + (rows.length ? rows.map(function (e) {
         return '<div class="row clk er" data-id="' + e.id + '" data-q="' + esc(e.name + ' ' + e.short + ' ' + e.id) + '"><span class="av">' + ini(e.short) + '</span><div class="rx"><b>' + esc(e.short) + ' <span class="st ' + stCls(e.status) + '">' + e.status + '</span>' + (e.pending ? '<span class="st s4">متأخرات معلّقة</span>' : '') + '</b><small>' + e.id + ' · ' + esc(e.job) + ' · ' + n2(e.salary) + '</small></div><div class="v">' +
           (e.pending ? 'معلّق' + (e.adv ? '<small style="color:var(--a);font-weight:500">مصروف مقدماً ' + n2(e.adv) + '</small>' : '') : n2(e.bal)) + '</div></div>';
-      }).join('') : empty('users', 'ما فيه موظفين هنا')) + '</div>' +
+      }).join('') : empty('users', 'ما فيه موظفين هنا')) + '</div>') +
       '<p class="muted" style="padding:0 4px">الرقم جنب كل موظف = الباقي له بعد آخر مسير معتمد. «معلّق» = متأخراته ما انعتمدت.</p>';
     function fq() { var v = S.eq = $('eq').value.trim(); Array.prototype.forEach.call(document.querySelectorAll('.er'), function (r) { r.style.display = !v || r.dataset.q.indexOf(v) >= 0 ? '' : 'none'; }); }
     $('eq').oninput = fq; if (q) fq();
     h6Go_();
-    Array.prototype.forEach.call(document.querySelectorAll('.chips button'), function (b) { b.onclick = function () { vEmps(b.dataset.f); }; });
-    Array.prototype.forEach.call(document.querySelectorAll('.row.clk'), function (r) { r.onclick = function () { vEmp(r.dataset.id); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.chips button[data-f]'), function (b) { b.onclick = function () { vEmps(b.dataset.f); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.chips button[data-ev]'), function (b) { b.onclick = function () { S.ev = b.dataset.ev; vEmps(filter); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.row.clk, tr.clk'), function (r) { r.onclick = function () { vEmp(r.dataset.id); }; });
     $('addE').onclick = function () { empForm({}); };
     warmEmps(list); eMissPaint_(); empChgCard_();
   }).catch(fail);
@@ -3763,6 +3766,7 @@ function vSet() {
 // يشتغل تلقائياً على أي جدول فيه 6 صفوف أو أكثر. الجدول اللي ما يبي تحسين يتعلّم data-plain
 function tnorm_(v) { return String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase().trim(); }
 function tnum_(v) { var t = tnorm_(v).replace(/[,٬\s]/g, '').replace(/[^\d.\-]/g, ''); return t && !isNaN(Number(t)) && /\d/.test(t) ? Number(t) : null; }
+function tCell_(r, ci) { var c = r.children[ci]; if (!c) return ''; var s = c.querySelector('select'); return s ? ((s.options[s.selectedIndex] || {}).text || '').trim() : c.textContent.trim(); }
 function tEnhance_(root) {
   Array.prototype.forEach.call((root || document).querySelectorAll('#view table:not([data-plain]):not([data-tx])'), function (tb) {
     var rows = Array.prototype.slice.call(tb.querySelectorAll('tr')), head = rows[0];
@@ -3777,7 +3781,7 @@ function tEnhance_(root) {
     // فلاتر الأعمدة: للجداول الكبيرة (12 صف فأكثر)، لكل عمود قيمه قليلة (2 إلى 10 قيم قصيرة)
     if (body.length >= 12) Array.prototype.forEach.call(head.querySelectorAll('th'), function (th, ci) {
       var name = th.textContent.trim(); if (!name) return;
-      var vals = {}; body.forEach(function (r) { var c = r.children[ci]; var t = c ? c.textContent.trim() : ''; if (t && t.length <= 30) vals[t] = (vals[t] || 0) + 1; });
+      var vals = {}; body.forEach(function (r) { var t = tCell_(r, ci); if (t && t.length <= 30) vals[t] = (vals[t] || 0) + 1; });
       var ks = Object.keys(vals); if (ks.filter(function (k) { return tnum_(k) !== null; }).length > ks.length / 2) return; // أعمدة المبالغ والأرقام لا تُفلتر
       if (ks.length < 2 || ks.length > 10 || ks.reduce(function (a, k) { return a + vals[k]; }, 0) < body.length * 0.8) return;
       var sel = document.createElement('select'); sel.className = 'tx-f'; sel.setAttribute('aria-label', 'تصفية حسب ' + name);
@@ -3787,7 +3791,7 @@ function tEnhance_(root) {
     var apply = function () {
       var q = tnorm_(inp.value), n = 0, act = fl.filter(function (f) { return f.sel.value; });
       body.forEach(function (r) {
-        var show = (!q || tnorm_(r.textContent).indexOf(q) >= 0) && act.every(function (f) { var c = r.children[f.ci]; return c && c.textContent.trim() === f.sel.value; });
+        var show = (!q || tnorm_(r.textContent).indexOf(q) >= 0) && act.every(function (f) { return tCell_(r, f.ci) === f.sel.value; });
         r.style.display = show ? '' : 'none'; if (show) n++;
       });
       cnt.textContent = (q || act.length) ? n + ' من ' + body.length : body.length + ' صف';
@@ -3800,7 +3804,7 @@ function tEnhance_(root) {
         var dir = th.dataset.dir === 'asc' ? 'desc' : 'asc';
         Array.prototype.forEach.call(head.querySelectorAll('th'), function (x) { delete x.dataset.dir; });
         th.dataset.dir = dir;
-        var parent = body[0].parentNode, cell = function (r) { var c = r.children[ci]; return c ? c.textContent : ''; };
+        var parent = body[0].parentNode, cell = function (r) { return tCell_(r, ci); };
         body.sort(function (a, b) { var x = cell(a), y = cell(b), nx = tnum_(x), ny = tnum_(y), r = (nx !== null && ny !== null) ? nx - ny : tnorm_(x).localeCompare(tnorm_(y), 'ar'); return dir === 'asc' ? r : -r; });
         body.forEach(function (r) { parent.appendChild(r); });
       };
