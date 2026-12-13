@@ -3778,10 +3778,10 @@ function tEnhance_(root) {
     bar.innerHTML = '<label class="tx-s">' + I('srch', 15) + '<input type="search" placeholder="ابحث في الجدول…" aria-label="بحث في الجدول"></label><span class="tx-n">' + body.length + ' صف</span>';
     var host = tb.closest('.scroll,.tw,.dvtw') || tb; host.parentNode.insertBefore(bar, host);
     var inp = bar.querySelector('input'), cnt = bar.querySelector('.tx-n'), fl = [];
-    // فلاتر الأعمدة: للجداول الكبيرة (12 صف فأكثر)، لكل عمود قيمه قليلة (2 إلى 10 قيم قصيرة)
+    // فلاتر الأعمدة: للجداول الكبيرة (12 صف فأكثر)، لكل عمود نصي قيمه قليلة (2 إلى 10 قيم، كل قيمة حتى 60 حرف)
     if (body.length >= 12) Array.prototype.forEach.call(head.querySelectorAll('th'), function (th, ci) {
       var name = th.textContent.trim(); if (!name) return;
-      var vals = {}; body.forEach(function (r) { var t = tCell_(r, ci); if (t && t.length <= 30) vals[t] = (vals[t] || 0) + 1; });
+      var vals = {}; body.forEach(function (r) { var t = tCell_(r, ci); if (t && t.length <= 60) vals[t] = (vals[t] || 0) + 1; });
       var ks = Object.keys(vals); if (ks.filter(function (k) { return tnum_(k) !== null; }).length > ks.length / 2) return; // أعمدة المبالغ والأرقام لا تُفلتر
       if (ks.length < 2 || ks.length > 10 || ks.reduce(function (a, k) { return a + vals[k]; }, 0) < body.length * 0.8) return;
       var sel = document.createElement('select'); sel.className = 'tx-f'; sel.setAttribute('aria-label', 'تصفية حسب ' + name);
