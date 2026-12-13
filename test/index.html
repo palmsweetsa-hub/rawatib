@@ -945,6 +945,8 @@ function canSec_(s) { return !S.me || S.me.role === 'owner' || (Array.isArray(S.
 function go(t, arg) {
   if (t === 'leave') { t = 'req'; S.rqt = 'leave'; } else if (t === 'req' && arg !== 'keep') S.rqt = S.rqt === 'leave' && S.tab === 'req' ? 'leave' : 'req';
   if (t === 'req') { if (!canSec_('req')) S.rqt = 'leave'; else if (!canSec_('leave')) S.rqt = 'req'; }   // م3: الطلبات والإجازات حسب صلاحية كل وحدة
+  // ثالثاً: أي قسم ما عند المستخدم صلاحيته ما ينفتح حتى لو انطلب مباشرة (يرجع لأول قسم مسموح)
+  if (S.me && S.me.role !== 'owner' && !(t === 'me' || t === 'tasks' || canSec_(t) || (t === 'req' && canSec_('leave')))) t = (S.main && S.main[0]) || 'me';
   S.tab = t; document.body.dataset.tab = t; markNav();
   $('view').innerHTML = skel();
   if (DVK.indexOf(t) >= 0 && !DVL.ok) { dvLoad_().then(function (ok) { if (ok && S.tab === t) go(t, arg); }, function (e) { if (S.tab === t) fail(e); }); return; }
