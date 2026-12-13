@@ -684,6 +684,53 @@ table tr td,table tr th{border-color:var(--ln2)}
 .login{background:var(--cr)}
 /* Palm AI: هوية تقنية منفصلة (داكن + سماوي) */
 .palm-ai{background:var(--pg);color:#C8D2DC;border-radius:20px}.palm-ai b.pm{font-family:'PMono',monospace;color:var(--cy);font-weight:400}
+
+/* ===== الأعمدة الثلاثة للصفحة الرئيسية (التصميم المعتمد) ===== */
+body[data-tab="dash"] .wrap{max-width:none;padding:0}
+.h3c{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.h3mid{padding:16px;min-width:0}
+.h3in,.h3cr{background:var(--sf);min-width:0}
+.h3h{display:flex;align-items:center;gap:8px;padding:16px 16px 10px}.h3h h2{margin:0;font-size:18px;font-weight:700}.h3h h2::before{content:"";width:18px;height:4px;border-radius:4px;background:var(--coral)}
+.h3h .cnt{background:var(--coral);color:#fff;border-radius:20px;font-size:12px;padding:1px 9px;font-weight:600}.h3h small{margin-inline-start:auto;color:var(--mu);font-size:12px}
+.h3it{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--ln2);padding:12px 16px;position:relative;cursor:pointer;font-family:inherit}
+.h3it:hover{background:var(--sf2)}
+.h3it::before{content:"";position:absolute;right:0;top:12px;bottom:12px;width:3px;border-radius:3px 0 0 3px;background:var(--ln)}
+.h3it.hi::before{background:var(--coral)}.h3it.md::before{background:#E2B45C}
+.h3it .tt{display:block;font-weight:600;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.h3it .mt{display:block;font-size:11.5px;color:var(--mu);margin-top:2px}.h3it .due{color:var(--gd3)}
+.h3it .rc{display:block;font-size:12px;color:#55554f;margin-top:4px;line-height:1.7}
+.h3em{display:flex;flex-direction:column;align-items:center;gap:6px;padding:30px 16px;color:var(--g)}
+.h3ft{padding:12px 16px 18px}
+.h3cr .cs{padding:0 16px 8px}.h3cr .hu{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--ln2);font-size:13px}.h3cr .hu small{color:var(--mu);font-size:11.5px}
+.h3cr .hu .sq{grid-column:1/-1;display:flex;gap:3px}.h3cr .hu .sq i{width:14px;height:6px;border-radius:3px;background:var(--ink)}.h3cr .hu .sq i.x{background:var(--coral)}
+.h3cr .crewai{margin:14px 12px 4px;background:#E7F1EE;border-radius:20px;padding:14px 12px 8px}
+.h3cr .crewai .hd{display:flex;align-items:center;gap:8px}.h3cr .crewai .pl{width:26px;height:26px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:#fff}
+.h3cr .crewai h3{margin:0;font-size:15px;color:var(--sage2)}.h3cr .crewai .hd small{margin-inline-start:auto;font-size:11.5px;color:var(--sage2)}
+.h3cr .crewai .k3{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 6px;background:#fff;border-radius:14px}.h3cr .crewai .k3 div{padding:8px 10px;font-size:11px;color:var(--mu)}.h3cr .crewai .k3 b{display:block;font-size:19px;color:var(--sage2)}
+.h3cr .agall{display:block;width:100%;border:0;background:none;font-size:12px;color:var(--sage2);font-weight:600;padding:6px 0;font-family:inherit;cursor:pointer}
+.h3cr .palm-ai{margin:14px 12px 16px;padding:16px;font-size:12.5px}
+.palm-ai .hd{display:flex;align-items:center;gap:8px}.palm-ai .hd span{margin-inline-start:auto;font-size:10.5px;color:#7F8B97;border:1px solid #2A3038;border-radius:20px;padding:1px 8px}
+.palm-ai h4{margin:10px 0 6px;color:#fff;font-size:14px}
+.palm-ai .pa-st{display:flex;gap:8px;align-items:center;font-weight:600;color:#E2E8EE;margin-bottom:6px}.palm-ai .pa-st i{width:8px;height:8px;border-radius:50%;background:#6EE7B7}.palm-ai .pa-st.warn i{background:#F2C14E}.palm-ai .pa-st.fail i{background:#F16B74}
+.palm-ai .svc{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #23282F;font-size:12px}
+.palm-ai .svc i{width:7px;height:7px;border-radius:50%;background:#6EE7B7}.palm-ai .svc i.w{background:#F2C14E}.palm-ai .svc span{color:#8792A0;font-size:11px}.palm-ai .svc .n{color:#C8D2DC;font-size:12px}
+.palm-ai .pa-go{display:block;width:100%;margin-top:10px;background:#2A3038;border:0;color:#E2E8EE;border-radius:9px;padding:7px;font-size:12px;font-family:inherit;cursor:pointer}
+/* الملخص الداكن داخل العمود الأوسط: فحمي بدل الكحلي */
+.cch{background:var(--ink)!important;box-shadow:none!important;border-radius:20px!important}
+@media (min-width:960px){
+ .h3c{grid-template-columns:330px minmax(0,1fr)}
+ .h3in{border-inline-end:1px solid var(--ln);position:sticky;top:0;height:100vh;overflow:auto}
+ .h3cr{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--ln);align-items:start}
+ .h3mid{padding:20px 22px 28px}
+}
+@media (min-width:1380px){
+ .h3c{grid-template-columns:340px minmax(0,1fr) 300px}
+ .h3cr{grid-column:auto;display:block;border-top:0;border-inline-start:1px solid var(--ln);position:sticky;top:0;height:100vh;overflow:auto}
+}
+@media (max-width:959px){
+ .h3c{display:flex;flex-direction:column}.h3mid{order:1}.h3in{order:2;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}.h3cr{order:3;background:transparent}
+ .h3cr .cs{background:var(--sf);margin:14px 12px 0;border:1px solid var(--ln);border-radius:20px;padding-bottom:12px}
+}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
@@ -2975,13 +3022,15 @@ function dNav_(d, m, cl, tl) {
 function vDashO() {
   swr('dash', 'dash', [S.t], function (d) {
     S.odash = d; S.pend = d.kpi.pending; S.dashAt = Date.now(); markNav();
-    $('view').innerHTML = '<section class="cch" id="oh"><div class="cch-g"></div><div class="cch-top"><div class="cch-hi"><small><i class="cclive"></i>' + dayLabel(isoToday_(), true) + ' · شواطئ النخيل · مباشر</small><h1>' + greet() + '، مهند</h1></div>' +
+    $('view').innerHTML = '<div class="h3c"><aside class="h3in" id="h3in" aria-label="الوارد">' + h3Skel_() + '</aside><div class="h3mid">' + '<section class="cch" id="oh"><div class="cch-g"></div><div class="cch-top"><div class="cch-hi"><small><i class="cclive"></i>' + dayLabel(isoToday_(), true) + ' · شواطئ النخيل · مباشر</small><h1>' + greet() + '، مهند</h1></div>' +
       '<div class="cch-a"><button type="button" class="ohi" id="ohi" data-go="box"></button><button class="ib" id="osq" aria-label="بحث سريع">' + I('srch', 20) + '</button><button class="ib" id="bell" aria-label="قرارات اليوم">' + I('bell', 21) + '</button><button class="qbtn gd" data-q="tasks">' + I('plus', 17, 2.4) + 'مهمة جديدة</button></div></div>' +
       '<div class="cch-body" id="cchb"><div class="sk" style="height:220px;opacity:.15"></div></div></section>' +
       '<div class="ccs"><h2>نبض الأقسام</h2><span>اضغط أي قسم ينقلك له</span></div><div class="ccp" id="ccp"></div>' +
       '<div class="ccrow"><div class="card" id="ccbm"></div><div class="card dmn ccm"><div class="sec-h"><h2>المال خلال 7 أيام</h2></div><div class="ost" id="ost"></div><div class="qa"><button class="qbtn" data-q="req">طلب جديد</button><button class="qbtn" data-q="leave">نموذج إجازة</button></div></div></div>' +
       '<div class="ochips" id="ochips"></div>' +
-      '<div hidden><div class="dk" id="dk"></div><div class="card" id="ddv"></div><div class="card dmo" id="dmo"></div><div class="card" id="dox"></div><div class="dnav" id="dnav"></div><div class="ob" id="obento"></div></div>';
+      '<div hidden><div class="dk" id="dk"></div><div class="card" id="ddv"></div><div class="card dmo" id="dmo"></div><div class="card" id="dox"></div><div class="dnav" id="dnav"></div><div class="ob" id="obento"></div></div>' +
+      '</div><aside class="h3cr" id="h3cr" aria-label="الطاقم و Palm AI">' + h3Skel_() + '</aside></div>';
+    h3Fill_();
     var ohb = $('ohi'); if (ohb) ohb.onclick = function () { S.bxv = 'wait'; go('box'); };
     oDraw_(); oLoad_(); oxDash_(); if (!S.tk) tkLoad_().catch(function () {});
     Array.prototype.forEach.call(document.querySelectorAll('[data-q]'), function (a) { a.onclick = function () { var q = a.dataset.q; go(q); if (q === 'req') reqForm(); if (q === 'leave') leaveForm(); if (q === 'tasks' && typeof tkNew_ === 'function') setTimeout(function () { if (S.tk) tkNew_(); }, 400); }; });
@@ -3664,6 +3713,44 @@ function vSet() {
 }
 
 
+
+// ===== الصفحة الرئيسية بالأعمدة الثلاثة — «توقيع شواطئ النخيل» المعتمد: الوارد · الملخص والمسار · الطاقم وPalm AI =====
+function h3Skel_() { return '<div style="padding:18px"><div class="sk" style="height:18px;width:50%"></div><div class="sk" style="height:60px;margin-top:14px"></div><div class="sk" style="height:60px;margin-top:10px"></div></div>'; }
+function h3Fill_() {
+  bxLoad_(function () { if (S.tab === 'dash') h3Inbox_(); });
+  if (!S.tk) tkLoad_().then(function () { if (S.tab === 'dash') h3Crew_(); }, function () {}); else h3Crew_();
+  call('monitorBoard', S.t).then(function (m) { C.mon = m; if (S.tab === 'dash') h3Crew_(); }, function () {});
+}
+function h3Inbox_() {
+  var box = $('h3in'); if (!box) return;
+  var o = bxSplit_(), L = (o.wait || []).slice(0, 12), fu = (o.todo || []).length;
+  var it = L.map(function (x, i) {
+    var lv = /عاجل|اليوم|فات/.test((x.dl || '') + (x.t || '')) ? 'hi' : (x.kind === 'dec' ? 'md' : 'lo');
+    return '<button type="button" class="h3it ' + lv + '" data-go="box"><span class="tt">' + esc(x.t || x.t2 || '') + '</span><span class="mt">' + esc(x.src || '') + (x.dl ? ' · <b class="due">' + esc(x.dl) + '</b>' : '') + '</span>' + (x.rec ? '<span class="rc">' + esc(String(x.rec).slice(0, 110)) + '</span>' : '') + '</button>';
+  }).join('') || '<div class="h3em">' + I('check', 22) + '<b>ما فيه شي ينتظر قرارك</b></div>';
+  box.innerHTML = '<div class="h3h"><h2>الوارد</h2><span class="cnt">' + (o.wait || []).length + '</span><small>' + fu + ' للمتابعة</small></div>' + it +
+    '<div class="h3ft"><button type="button" class="lnk" data-go="box">كل الوارد ←</button></div>';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-go]'), function (a) { a.onclick = function () { S.bxv = 'wait'; go('box'); }; });
+}
+function h3Crew_() {
+  var box = $('h3cr'); if (!box) return;
+  var T = (S.tk && S.tk.tasks) || [], who = {}, td = isoToday_();
+  T.forEach(function (x) { if (!/^(new|prog|returned)$/.test(x.state)) return; var w = x.who || ''; who[w] = who[w] || {n: 0, late: 0}; who[w].n++; if (String(x.due || '').slice(0, 10) < td) who[w].late++; });
+  var NM = {owner: 'المالك', acc: 'المحاسب', store: 'أمين المستودع', b1: 'فرع العزيزية', b2: 'فرع المطار', claude: 'كلود'};
+  var hu = Object.keys(NM).filter(function (k) { return who[k]; }).map(function (k) { var w = who[k], sq = ''; for (var i = 0; i < Math.min(w.n, 10); i++) sq += '<i' + (i < w.late ? ' class="x"' : '') + '></i>'; return '<div class="hu"><b>' + NM[k] + '</b><small>' + w.n + ' مفتوحة' + (w.late ? ' · <span style="color:var(--r)">' + w.late + ' متأخرة</span>' : '') + '</small><div class="sq">' + sq + '</div></div>'; }).join('') || '<small class="muted">ما فيه مهام مفتوحة</small>';
+  var of = C.offices && !C.offices.none ? C.offices : null, pend = of ? ((of['اللوحة'] || {})['طلبات_الموافقة'] || []).filter(function (a) { return a['القرار'] === 'معلّق'; }).length : 0;
+  var m = C.mon, pal = '';
+  if (m) {
+    var bad = (m.sources || []).concat(m.jobs || []).filter(function (x) { return x.state === 'stale' || x.state === 'fail'; });
+    pal = '<div class="pa-st ' + m.overall + '"><i></i>' + ({ok: 'كل الأنظمة سليمة', warn: m.counts.warn + ' تحتاج انتباه', fail: m.counts.bad + ' متوقفة أو فيها خطأ'}[m.overall]) + '</div>' +
+      bad.slice(0, 4).map(function (x) { return '<div class="svc"><i class="w"></i><span class="n">' + esc(x.name) + '</span><span>' + esc(x.ageTxt || MON_ST[x.state] || '') + '</span></div>'; }).join('') +
+      '<div class="svc"><i></i><span class="n">زمن المهام الآلية اليوم</span><span>' + ((m.quota || {}).usedMin || 0) + ' / 90 د</span></div>';
+  } else pal = '<div class="svc"><i class="w"></i><span class="n">جاري الفحص…</span></div>';
+  box.innerHTML = '<div class="cs"><div class="h3h"><h2>الطاقم البشري</h2><small>المهام المفتوحة</small></div>' + hu + '<button type="button" class="lnk" data-go="tasks" style="margin-top:8px">المهام ←</button></div>' +
+    '<div class="crewai"><div class="hd"><span class="pl">' + I('office', 14) + '</span><h3>الطاقم الذكي</h3><small>' + (of ? 'متصل' : 'ما وصل تحديث') + '</small></div><div class="k3"><div><b>' + pend + '</b>ينتظرون قرارك</div><div><b>' + (of && of['التاريخ'] ? esc(String(of['التاريخ']).slice(5)) : '—') + '</b>آخر تقرير</div></div><button type="button" class="agall" data-go="offices">مكاتب الذكاء ←</button></div>' +
+    '<div class="palm-ai"><div class="hd"><b class="pm">Palm AI</b><span>صيانة النظام</span></div><h4>حالة النظام</h4>' + pal + '<button type="button" class="pa-go" data-go="sys">مركز المراقبة ←</button></div>';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-go]'), function (a) { a.onclick = function () { go(a.dataset.go); }; });
+}
 // ===== إدارة المستخدمين: حساب لكل موظف، الدور والفروع والعمليات (مشروع التطوير — المرحلة و) =====
 var USR = null;
 function usersCard_() {
