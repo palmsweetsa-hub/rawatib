@@ -1017,6 +1017,8 @@ function start(pre) {
     if (b.role === 'owner') S.main = ['dash', 'tasks', 'box', 'branches'];
     S.more = b.role === 'store' ? ['me'] : (b.role === 'acc' ? ['credit', 'reps', 'profit', 'delivery', 'vlist', 'pay', 'rec', 'req', 'me'] : ['offices', 'fac', 'credit', 'reps', 'profit', 'salla', 'delivery', 'emps', 'vlist', 'pay', 'rec', 'req', 'oxr', 'sys', 'set']);
     S.side = b.role === 'owner' ? ['dash', 'box', 'tasks', 'branches', 'salla', 'fac', 'offices', 'credit', 'reps', 'profit'].concat(DVK, ['emps', 'vlist', 'pay', 'rec', 'req', 'oxr', 'sys', 'set']) : (b.role === 'acc' ? ['dash', 'tasks', 'credit', 'reps', 'profit'].concat(DVK, ['emps', 'vlist', 'pay', 'rec', 'req', 'me']) : S.main.concat(S.more).concat(DVK));
+    // مدير الفرع: قائمة خاصة بدون تكرار (موظفي فرعه، الطلبات والإجازات، التوصيل لفرعه، حسابه)
+    if (b.role === 'branch') { S.main = ['tasks', 'emps', 'req']; S.more = ['me']; S.side = ['tasks', 'emps', 'req'].concat(DVK, ['me']); }
     S.canNew = b.role !== 'owner';
     if (b.role !== 'owner') { var pm = Array.isArray(b.perms) ? b.perms : [], okT = function (x) { return x === 'me' || x === 'tasks' || pm.indexOf(x) >= 0 || (x === 'req' && pm.indexOf('leave') >= 0); }; S.main = S.main.filter(okT); S.more = S.more.filter(okT); S.side = S.side.filter(okT); S.canNew = pm.indexOf('vnew') >= 0; }
     S.boot = b;
@@ -3224,27 +3226,28 @@ function vEmps(filter) {
     var f = ['الكل', 'على رأس العمل', 'إجازة', 'متوقف', 'ناقص'], q = S.eq || '';
     var cnt = function (x) { return x === 'الكل' ? list.length : (x === 'ناقص' ? list.filter(function (e) { var m = eMiss_(e.id); return m && m.length; }).length : list.filter(function (e) { return e.status === x; }).length); };
     var rows = list.filter(function (e) { if (filter === 'ناقص') { var m = eMiss_(e.id); return m && m.length; } return filter === 'الكل' || e.status === filter; });
-    $('view').innerHTML = ph('الموظفين', list.length + ' موظف', '<button class="ib" id="addE" aria-label="إضافة موظف">' + I('plus', 20, 2.2) + '</button>') +
+    var brM = S.me && S.me.role === 'branch';   // مدير الفرع: بدون إضافة موظف وبدون أرقام الرواتب
+    $('view').innerHTML = ph('الموظفين', list.length + ' موظف', brM ? '' : '<button class="ib" id="addE" aria-label="إضافة موظف">' + I('plus', 20, 2.2) + '</button>') +
       (function () { var on = list.filter(function (e) { return e.status === 'على رأس العمل'; }), lv = list.filter(function (e) { return e.status === 'إجازة'; }).length, sal = on.reduce(function (a, e) { return a + (Number(e.salary) || 0); }, 0), nw = new Date(), pd = new Date(nw.getFullYear(), nw.getMonth() + 1, 1), iso = pd.getFullYear() + '-' + ('0' + (pd.getMonth() + 1)).slice(-2) + '-01 00:00', jb = {};
         on.forEach(function (e) { var j = String(e.job || 'بدون').trim() || 'بدون'; jb[j] = (jb[j] || 0) + 1; });
         var jr = Object.keys(jb).map(function (k) { return {l: k, v: jb[k]}; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 4);
-        return h6_({sm: true, kick: 'الفريق', num: on.length, unit: 'موظف على رأس العمل', sub: 'رواتبهم <em>' + n2(sal) + '</em> ر.س شهريًا' + (lv ? ' · <em>' + lv + '</em> في إجازة' : ''), cdTo: h6At_(iso), cdLabel: 'باقي على صرف رواتب ' + MON_L[nw.getMonth()] + '<b>يوم 1 ' + MON_L[pd.getMonth()] + '</b>', cdLate: 'اليوم يوم الصرف', mid: jr.length ? h6Rows_(jr, 'حسب الوظيفة') : ''}); })() +
+        return h6_({sm: true, kick: 'الفريق', num: on.length, unit: 'موظف على رأس العمل', sub: (brM ? '' : 'رواتبهم <em>' + n2(sal) + '</em> ر.س شهريًا') + (lv ? (brM ? '' : ' · ') + '<em>' + lv + '</em> في إجازة' : ''), cdTo: brM ? 0 : h6At_(iso), cdLabel: 'باقي على صرف رواتب ' + MON_L[nw.getMonth()] + '<b>يوم 1 ' + MON_L[pd.getMonth()] + '</b>', cdLate: 'اليوم يوم الصرف', mid: jr.length ? h6Rows_(jr, 'حسب الوظيفة') : ''}); })() +
       '<div id="ecq"></div><input id="eq" type="search" placeholder="ابحث بالاسم أو الرقم" value="' + esc(q) + '" style="margin-bottom:12px">' +
       (S.ev === 'table' ? '' : '<div class="chips">' + f.map(function (x) { return '<button data-f="' + x + '" class="' + (x === filter ? 'on' : '') + '">' + (x === 'ناقص' ? 'بيانات ناقصة' : x) + ' · ' + cnt(x) + '</button>'; }).join('') + '</div>') +
       '<div class="chips evw" role="tablist" style="margin-top:-4px">' + [['list', 'قائمة'], ['table', 'جدول']].map(function (v) { return '<button type="button" role="tab" data-ev="' + v[0] + '" aria-selected="' + ((S.ev || 'list') === v[0]) + '" class="' + ((S.ev || 'list') === v[0] ? 'on' : '') + '">' + v[1] + '</button>'; }).join('') + '</div>' +
       (S.ev === 'table' ? '<div class="card" style="padding:12px 16px"><div class="tw"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الوظيفة</th><th>الفرع</th><th>الحالة</th><th>الراتب</th></tr></thead><tbody>' + list.map(function (e) { return '<tr class="clk" data-id="' + e.id + '"><td>' + e.id + '</td><td><b>' + esc(e.short || e.name) + '</b></td><td>' + esc(String(e.job || '').trim() || 'بدون') + '</td><td>' + ({b1: 'العزيزية', b2: 'المطار'}[e.branch] || 'الإدارة والمصنع') + '</td><td>' + esc(e.status) + '</td><td>' + (e.salary !== undefined && e.salary !== '' ? n2(e.salary) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' :
       '<div class="card" style="padding:4px 16px">' + (rows.length ? rows.map(function (e) {
-        return '<div class="row clk er" data-id="' + e.id + '" data-q="' + esc(e.name + ' ' + e.short + ' ' + e.id) + '"><span class="av">' + ini(e.short) + '</span><div class="rx"><b>' + esc(e.short) + ' <span class="st ' + stCls(e.status) + '">' + e.status + '</span>' + (e.pending ? '<span class="st s4">متأخرات معلّقة</span>' : '') + '</b><small>' + e.id + ' · ' + esc(e.job) + ' · ' + n2(e.salary) + '</small></div><div class="v">' +
-          (e.pending ? 'معلّق' + (e.adv ? '<small style="color:var(--a);font-weight:500">مصروف مقدماً ' + n2(e.adv) + '</small>' : '') : n2(e.bal)) + '</div></div>';
+        return '<div class="row clk er" data-id="' + e.id + '" data-q="' + esc(e.name + ' ' + e.short + ' ' + e.id) + '"><span class="av">' + ini(e.short) + '</span><div class="rx"><b>' + esc(e.short) + ' <span class="st ' + stCls(e.status) + '">' + e.status + '</span>' + (e.pending ? '<span class="st s4">متأخرات معلّقة</span>' : '') + '</b><small>' + e.id + ' · ' + esc(e.job) + (brM ? '' : ' · ' + n2(e.salary)) + '</small></div><div class="v">' +
+          (brM ? '' : (e.pending ? 'معلّق' + (e.adv ? '<small style="color:var(--a);font-weight:500">مصروف مقدماً ' + n2(e.adv) + '</small>' : '') : n2(e.bal))) + '</div></div>';
       }).join('') : empty('users', 'ما فيه موظفين هنا')) + '</div>') +
-      '<p class="muted" style="padding:0 4px">الرقم جنب كل موظف = الباقي له بعد آخر مسير معتمد. «معلّق» = متأخراته ما انعتمدت.</p>';
+      (brM ? '' : '<p class="muted" style="padding:0 4px">الرقم جنب كل موظف = الباقي له بعد آخر مسير معتمد. «معلّق» = متأخراته ما انعتمدت.</p>');
     function fq() { var v = S.eq = $('eq').value.trim(); Array.prototype.forEach.call(document.querySelectorAll('.er'), function (r) { r.style.display = !v || r.dataset.q.indexOf(v) >= 0 ? '' : 'none'; }); }
     $('eq').oninput = fq; if (q) fq();
     h6Go_();
     Array.prototype.forEach.call(document.querySelectorAll('.chips button[data-f]'), function (b) { b.onclick = function () { vEmps(b.dataset.f); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.chips button[data-ev]'), function (b) { b.onclick = function () { S.ev = b.dataset.ev; vEmps(filter); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.row.clk, tr.clk'), function (r) { r.onclick = function () { vEmp(r.dataset.id); }; });
-    $('addE').onclick = function () { empForm({}); };
+    if ($('addE')) $('addE').onclick = function () { empForm({}); };
     warmEmps(list); eMissPaint_(); empChgCard_();
   }).catch(fail);
 }
