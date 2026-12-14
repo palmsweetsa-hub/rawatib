@@ -898,6 +898,32 @@ input[type=checkbox]{accent-color:var(--n)}
   .nvk{grid-template-columns:repeat(2,minmax(0,1fr));margin:-30px 8px 0}.nvkc{border-bottom:1px solid var(--ln2)}.nvkc:nth-child(odd){border-inline-start:0}.nvkc b{font-size:22px}
   .nvkc:first-child{grid-column:1/-1}
 }
+
+/* ===== الدفعة الثانية: أنماط مشتركة ===== */
+/* شريط أرقام موحّد: خانات متلاصقة بخط ذهبي فوق (بدل مربعات منفصلة) */
+@media (min-width:700px){
+  .bento,.kpis{gap:0;background:#fff;border:1px solid var(--ln);border-top:2px solid var(--gd);border-radius:14px;overflow:hidden}
+  .bento>.bx,.kpis>.kpi{border:0;border-radius:0;box-shadow:none;border-inline-start:1px solid var(--ln2);border-top:1px solid var(--ln2);margin-top:-1px;margin-inline-start:-1px}
+  .bento>.bx.gold{background:#FFFCF4}
+  .bento>.bx:hover{background:#FCFCFD}
+}
+.bx small,.kpi small{color:#454B59;font-weight:500}
+.bx b,.kpi b{color:var(--ink)}
+/* البطاقات الداكنة (التوصيل، الفروع، الترحيب) بالكحلي والخط الذهبي */
+.h6,.navyc,.hero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23C9A24A' stop-opacity='0'/%3E%3Cstop offset='.55' stop-color='%23C9A24A' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.05'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 98 C 300 94 520 64 700 34 S 940 4 1000 -2' fill='none' stroke='url(%23a)' stroke-width='1.4'/%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(120% 160% at 12% 0%,#21406E 0%,#0B1C33 62%)!important;border-radius:18px}
+/* الجداول */
+th{background:#F6F7F9;color:var(--mu);font-weight:600}
+tr.tot td{background:#FFFCF4;font-weight:700}
+/* التبويبات داخل الصفحة: حبة بيضاء والمختار كحلي */
+.seg{background:#fff;border:1px solid var(--ln);border-radius:999px;padding:4px;gap:4px}
+.seg button{min-height:38px;font-size:13.5px}
+.seg button.on{background:var(--n)!important;color:#fff!important}
+.chips button{border-color:var(--ln);border-radius:30px}
+/* الحالات */
+.st.s1,.st.ok{background:var(--g2);color:var(--g)}
+/* شاشة الدخول */
+.login{background:radial-gradient(120% 90% at 50% 0%,#21406E 0%,#0B1C33 60%)!important}
+.login .lg-top b{color:#fff!important}.login .lg-top small{color:#C9D2E0!important}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
