@@ -985,7 +985,7 @@ tr.tot td{background:#FFFCF4;font-weight:700}
 <style id="oxpd">
 .dtab{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}.dtab th{background:#F6F7F9;color:#6B7080;font-weight:600;font-size:12.5px;text-align:start;padding:9px 10px;border-bottom:1px solid #E4E6EA;white-space:nowrap}
 .dtab td{padding:8px 10px;border-bottom:1px solid #F0F1F3;vertical-align:middle}.dtab td small{display:block;color:#8A90A0;font-size:11.5px}.dtab .n{font-variant-numeric:tabular-nums;white-space:nowrap}
-.dtab .dg{color:#3F7D4E}.dtab .db{font-weight:700;color:var(--n,#0B1C33)}.dtab .dmut2{color:#6B7080;font-size:13px;white-space:nowrap}.dtab tr.dtot td{background:#FFFCF4;font-weight:700;border-top:2px solid #C9A24A}
+.dtab .dpg{color:#3F7D4E}.dtab .dpb{font-weight:700;color:var(--n,#0B1C33)}.dtab .dmut2{color:#6B7080;font-size:13px;white-space:nowrap}.dtab tr.dtot td{background:#FFFCF4;font-weight:700;border-top:2px solid #C9A24A}
 .dmut{display:block;font-style:normal;font-size:10.5px;color:#A0763A;font-weight:500}.dpl{display:inline-block;margin-inline-start:6px;font-size:11px;background:#F7EFDC;color:#8C6A1F;border-radius:20px;padding:1px 8px;font-weight:500}
 .dcw{display:none}.dcard{background:#fff;border:1px solid #E4E6EA;border-radius:14px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px}.dcard b{font-size:15px}.dcard small{display:block;font-size:12px;color:#6B7080}
 .dcard .dv{font-weight:700;font-size:19px;color:var(--n,#0B1C33);text-align:left;white-space:nowrap}.dcard .dv small{display:inline;margin-inline-start:4px}.dch{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.dch span{font-size:11.5px;background:#F1F2F4;border-radius:20px;padding:2px 9px;color:#454B59}.dch .dgc{background:#EAF4EC;color:#3F7D4E}
@@ -3903,7 +3903,7 @@ function vDues() {
     var trs = rows.map(function (r) {
       return '<tr><td><b>' + esc(r.name) + '</b>' + (r.status && r.status !== 'على رأس العمل' ? '<span class="dpl">' + esc(r.status) + '</span>' : '') + '<small>' + esc(r.title || '') + '</small></td><td class="dmut2">' + esc(brN[r.branch || ''] || '') + '</td>' +
         '<td class="n">' + (r.arrPend ? '<span class="dpl">معلّقة</span>' : f(r.arrRem)) + '</td>' + r.months.map(function (x) { return '<td class="n">' + f(x.rem) + '</td>'; }).join('') +
-        '<td class="n">' + f(r.ot) + '</td><td class="n">' + f(r.commRem) + '</td><td class="n">' + f(r.adv) + '</td><td class="n dg">' + f(r.paid) + '</td><td class="n db">' + f(r.total) + '</td></tr>';
+        '<td class="n">' + f(r.ot) + '</td><td class="n">' + f(r.commRem) + '</td><td class="n">' + f(r.adv) + '</td><td class="n dpg">' + f(r.paid) + '</td><td class="n dpb">' + f(r.total) + '</td></tr>';
     }).join('');
     var cards = rows.map(function (r) {
       return '<div class="dcard"><div><b>' + esc(r.name) + '</b><small>' + esc(brN[r.branch || ''] || '') + (r.title ? ' · ' + esc(r.title) : '') + '</small></div><div class="dv">' + f(r.total) + '<small>ر.س</small></div>' +
