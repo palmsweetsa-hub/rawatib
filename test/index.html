@@ -924,6 +924,11 @@ tr.tot td{background:#FFFCF4;font-weight:700}
 /* شاشة الدخول */
 .login{background:radial-gradient(120% 90% at 50% 0%,#21406E 0%,#0B1C33 60%)!important}
 .login .lg-top b{color:#fff!important}.login .lg-top small{color:#C9D2E0!important}
+
+/* الجوال: أزرار المجموعات في الشريط السفلي */
+.fnav [data-ng]{position:relative}
+.fnav [data-ng] .snb{position:absolute;top:2px;inset-inline-start:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--r);color:#fff;font-size:10.5px;font-style:normal;font-weight:700;display:grid;place-items:center;line-height:1}
+.fnav [data-ng] .bdot{position:absolute;top:4px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--gd)}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
@@ -1164,6 +1169,7 @@ function showLogin(err) {
 var TAB = {dash: ['الملخص', 'home'], tasks: ['المهام', 'tasks'], branches: ['الفروع', 'store'], credit: ['الآجل والتحصيل', 'card'], reps: ['حسابات المناديب', 'users'], profit: ['ربحية المنتجات', 'chart'], delivery: ['التوصيل', 'bike'], dvt: ['المتابعة والاعتراضات', 'flag'], dvp: ['الأسعار والعروض', 'tag'], dvr: ['الربح والمرتجعات', 'chart'], dvc: ['المنصات والعقود', 'doc'], offices: ['موظفين الذكاء', 'office'], box: ['ينتظرك', 'inbox'], fac: ['المصنع', 'doc'], salla: ['سلة', 'receipt'], sys: ['النظام', 'sliders'], oxr: ['تشغيل أونكس', 'scale'], emps: ['الموظفين', 'users'], vlist: ['السندات', 'receipt'], vnew: ['سند جديد', 'plus'], req: ['الطلبات والإجازات', 'doc'], leave: ['الإجازات', 'leave'], pay: ['المسير', 'cal'], rec: ['المطابقة', 'scale'], set: ['الإعدادات', 'gear'], me: ['رمزي', 'lock']};
 // ===== التنقل الجديد: ست مجموعات فوق، وصفحات المجموعة داخل رأس الصفحة =====
 var NG = [['home', 'اليوم', ['dash', 'box', 'tasks']], ['msg', 'العملاء والمبيعات', ['salla', 'delivery', 'credit', 'reps']], ['wallet', 'المال', ['vlist', 'oxr']], ['factory', 'التشغيل', ['fac', 'profit', 'branches']], ['users', 'الفريق', ['emps', 'pay', 'req', 'rec', 'offices']], ['cpu', 'النظام', ['sys', 'set', 'me']]];
+var NGS = ['اليوم', 'العملاء', 'المال', 'التشغيل', 'الفريق', 'النظام'];
 var NGN = {dash: 'مركز القيادة', box: 'ينتظر قرارك', tasks: 'المهام والبلاغات', salla: 'سلة والجملة', delivery: 'التوصيل', credit: 'الآجل والتحصيل', reps: 'المناديب', vlist: 'السندات والصناديق', oxr: 'تشغيل أونكس', fac: 'المصنع والمخزون', profit: 'المنتجات والربحية', branches: 'الفروع', emps: 'الموظفين', pay: 'المسير', req: 'الطلبات والإجازات', rec: 'المطابقة', offices: 'فريق الذكاء', sys: 'مركز المراقبة', set: 'الإعدادات', me: 'حسابي'};
 function ngTabs_(g) { return g[2].filter(function (t) { return t === 'delivery' ? (S.dvAll || []).length > 0 : !!S.side && S.side.indexOf(t) >= 0; }); }
 function ngOf_(t) { if (DVK.indexOf(t) >= 0) t = 'delivery'; if (t === 'leave') t = 'req'; for (var i = 0; i < NG.length; i++) if (NG[i][2].indexOf(t) >= 0) return i; return -1; }
@@ -1211,13 +1217,21 @@ function start(pre) {
     var ni = function (t) { return '<button class="ni" data-t="' + t + '" aria-label="' + tabName(t) + '">' + I(TAB[t][1]) + '<span>' + tabName(t) + '</span></button>'; };
     var fab = '<button class="fab" data-t="vnew" aria-label="سند جديد">' + I('plus', 24, 2.3) + '</button>';
     var nav = S.main.slice(0, 2).map(ni).join('') + (S.canNew ? fab : '') + S.main.slice(2, nmax).map(ni).join('') + '<button class="ni" id="nmore" aria-label="المزيد">' + I('more') + '<span>المزيد</span></button>';
+    // الجوال: الشريط السفلي على المجموعات (أربع أساسية والباقي في «المزيد»)
+    var gAv = NG.map(function (g, i) { return ngTabs_(g).length ? i : -1; }).filter(function (i) { return i >= 0; }), gMain = gAv.filter(function (i) { return [0, 1, 2, 4].indexOf(i) >= 0; }), gMore = gAv.filter(function (i) { return gMain.indexOf(i) < 0; });
+    while (gMain.length < 4 && gMore.length) gMain.push(gMore.shift());
+    if (gMore.length === 1) { gMain.push(gMore.shift()); }
+    gMain.sort(function (a, c) { return a - c; });
+    S.more = [].concat.apply([], gMore.map(function (i) { return ngTabs_(NG[i]).map(function (t) { return t === 'delivery' ? (S.dvAll || [])[0] || t : t; }); }));
+    var gni = function (i) { return '<button type="button" class="ni" data-ng="' + i + '" aria-label="' + NG[i][1] + '">' + I(NG[i][0]) + '<span>' + NGS[i] + '</span></button>'; };
+    nav = gMain.slice(0, 2).map(gni).join('') + (S.canNew ? fab : '') + gMain.slice(2).map(gni).join('') + (gMore.length ? '<button class="ni" id="nmore" aria-label="المزيد">' + I('more') + '<span>المزيد</span></button>' : '');
     var side = '<aside class="side"><div class="brand"><img src="logo-w.png" alt=""><div><b>شواطئ النخيل</b><small>النظام الموحد</small></div></div>' +
       (S.canNew ? '<button class="btn gd new" data-t="vnew">' + I('plus', 18, 2.3) + 'سند جديد</button>' : '') + (b.role === 'store' ? '' : '<button type="button" class="qs" id="qs">' + I('srch', 17) + 'بحث سريع<kbd>Ctrl K</kbd></button>') + '<nav aria-label="الأقسام">' +
       sideNav_() + '</nav>' +
       '<div class="who"><span class="av" style="background:var(--gd);color:var(--n)">' + ini(dName_(b)) + '</span><div><b>' + esc(dName_(b)) + '</b><small>' + (b.role === 'owner' ? 'المالك' : dayLabel(b.today, true)) + '</small></div><button class="ib" id="out" aria-label="خروج">' + I('out', 20) + '</button></div></aside>';
     $('app').innerHTML = side + ngBar_(b) + '<main class="wrap" id="view"></main><nav class="fnav" aria-label="التنقل الرئيسي">' + nav + '</nav>';
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (bt) { bt.onclick = function () { go(bt.dataset.t); }; });
-    $('nmore').onclick = moreSheet;
+    if ($('nmore')) $('nmore').onclick = moreSheet;
     var sn = document.querySelector('.side nav'), ovf = function () { if (sn) sn.classList.toggle('ovf', sn.scrollHeight > sn.clientHeight + 2 && sn.scrollTop + sn.clientHeight < sn.scrollHeight - 2); };
     if (sn) { sn.onscroll = ovf; window.addEventListener('resize', ovf); setTimeout(ovf, 50); }
     $('out').onclick = logout; if ($('qs')) $('qs').onclick = qSearch_; if ($('tout')) $('tout').onclick = logout; if ($('tq')) $('tq').onclick = qSearch_;
@@ -1268,10 +1282,10 @@ function markNav() {
   if (document.querySelector('.side .sgl[data-g]')) navGroups_();
   var t = S.tab, tm = DVK.indexOf(t) >= 0 && S.more && S.more.indexOf(t) < 0 ? (S.dvAll || [])[0] || t : t, inMore = S.more && S.more.indexOf(tm) >= 0;
   Array.prototype.forEach.call(document.querySelectorAll('.fnav .ni[data-t], .side .si'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
-  var gi = ngOf_(t); Array.prototype.forEach.call(document.querySelectorAll('.tbar [data-ng]'), function (b) { b.classList.toggle('on', Number(b.dataset.ng) === gi); });
-  var m = $('nmore'); if (m) { m.classList.toggle('on', inMore); m.querySelector('span').textContent = inMore ? tabName(tm) : 'المزيد'; m.innerHTML = I(inMore ? TAB[tm][1] : 'more') + '<span>' + (inMore ? tabName(tm) : 'المزيد') + '</span>' + (S.pend && !inMore ? '<i class="bdot"></i>' : ''); }
+  var gi = ngOf_(t); Array.prototype.forEach.call(document.querySelectorAll('.tbar [data-ng], .fnav [data-ng]'), function (b) { b.classList.toggle('on', Number(b.dataset.ng) === gi); });
+  var m = $('nmore'); if (m) { m.classList.toggle('on', inMore); m.querySelector('span').textContent = inMore ? tabName(tm) : 'المزيد'; m.innerHTML = I(inMore ? TAB[tm][1] : 'more') + '<span>' + (inMore ? tabName(tm) : 'المزيد') + '</span>'; }
   var on = document.querySelector('.side .si.on'), sn = on && on.closest('nav'); if (sn) { var r1 = on.getBoundingClientRect(), r2 = sn.getBoundingClientRect(); if (r1.bottom > r2.bottom - 8) sn.scrollTop += r1.bottom - r2.bottom + 36; else if (r1.top < r2.top) sn.scrollTop -= r2.top - r1.top + 12; }
-  Array.prototype.forEach.call(document.querySelectorAll('.side .si[data-t="req"]'), function (b) { var x = b.querySelector('.bdot'); if (S.pend && !x) b.insertAdjacentHTML('beforeend', '<i class="bdot"></i>'); if (!S.pend && x) x.remove(); });
+  Array.prototype.forEach.call(document.querySelectorAll('.side .si[data-t="req"], .fnav [data-ng="4"]'), function (b) { var x = b.querySelector('.bdot'); if (S.pend && !x) b.insertAdjacentHTML('beforeend', '<i class="bdot"></i>'); if (!S.pend && x) x.remove(); });
 }
 // صلاحية قسم للمستخدم الحالي حسب ما رجّعه الخادم (المالك كل شي)
 function canSec_(s) { return !S.me || S.me.role === 'owner' || (Array.isArray(S.me.perms) && S.me.perms.indexOf(s) >= 0); }
@@ -2643,7 +2657,7 @@ function bxSplit_() {   // ينتظرك · وافقت وباقي التنفيذ 
 }
 function bxCount_() { return S.me && S.me.role === 'owner' && C.box ? bxSplit_().wait.length + (S.odN || 0) : null; }
 function bxBadge_() {
-  var n = bxCount_(); Array.prototype.forEach.call(document.querySelectorAll('.si[data-t="box"], .ni[data-t="box"]'), function (b) { var x = b.querySelector('.snb'); if (n) { if (!x) { x = document.createElement('i'); x.className = 'snb'; b.appendChild(x); } x.textContent = n; } else if (x) x.remove(); });
+  var n = bxCount_(); Array.prototype.forEach.call(document.querySelectorAll('.si[data-t="box"], .ni[data-t="box"], .fnav [data-ng="0"]'), function (b) { var x = b.querySelector('.snb'); if (n) { if (!x) { x = document.createElement('i'); x.className = 'snb'; b.appendChild(x); } x.textContent = n; } else if (x) x.remove(); });
 }
 function bxLoad_(cb) {
   var ps = [call('boxState', S.t).then(function (m) { C.box = m; })];
@@ -4260,7 +4274,7 @@ function tkRank_(a, b) { return (b.state === 'returned') - (a.state === 'returne
 function tkBadge_(d) {
   var n = d.role === 'owner' ? d.tasks.filter(function (x) { return x.state === 'wait' || (x.who === 'owner' && tkOpenSt_(x)); }).length : d.tasks.filter(function (x) { return tkOpenSt_(x) && (!x.seenAt || x.late || x.state === 'returned'); }).length;
   S.tkN = n;
-  Array.prototype.forEach.call(document.querySelectorAll('[data-t="tasks"]'), function (b) { var x = b.querySelector('.bdot'); if (n && !x) b.insertAdjacentHTML('beforeend', '<i class="bdot"></i>'); if (!n && x) x.remove(); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-t="tasks"], .fnav [data-ng="0"]'), function (b) { var x = b.querySelector('.bdot'); if (n && !x) b.insertAdjacentHTML('beforeend', '<i class="bdot"></i>'); if (!n && x) x.remove(); });
 }
 function tkFold_(d) {
   var today = d.today || isoToday_(), seen = {};
