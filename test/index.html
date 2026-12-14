@@ -3247,6 +3247,7 @@ function nvDraw_(d, m, cl, tl, crT, items, bf, op, lt, wt) {
   K.push(cell('box', 'alert', 'علينا مستحقات · 7 أيام', m ? n2(Math.round(tl.owe || 0)) : '…', m && tl.oweNote ? esc(tl.oweNote).slice(0, 40) : '', 'b', '<span class="f">لنا عند الغير ' + (m ? n2(Math.round(tl.owed || 0)) : '…') + '</span>'));
   if (can('credit')) { var ct = ox ? ox.custTotals || {} : null, cs = ox ? ox.custSplit : null; K.push(cell('credit', 'scale', 'الآجل في أونكس', ct ? n2(Math.round(ct.bal || 0)) : '…', ct && ct.a90p ? 'فوق 90 يوم ' + n2(Math.round(ct.a90p)) : '', 'w', '<span class="f">' + (cs ? 'العملاء ' + n2(Math.round(cs.customers.bal)) + ' · المنصات ' + n2(Math.round(cs.platforms.bal)) : (ct ? (ct.count || 0) + ' عميل' : '')) + '</span>', ' data-ct="onyx"')); }
   $('nvk').innerHTML = K.join(''); $('nvk').style.setProperty('--nvc', K.length);
+  var oh2 = document.querySelector('#odec .sec-h h2'); if (oh2) oh2.textContent = 'لازم تنحل اليوم';
   // مبيعات الفروع هالأسبوع (أقدم يوم يمين)
   var brs2 = (cl.branches || []).filter(function (x) { return (x.trend || []).length; }), CO2 = ['#0B1C33', '#C9A24A', '#5B7BA6', '#9AA3B2'];
   if (brs2.length && m) {
