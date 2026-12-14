@@ -827,7 +827,7 @@ var C = {};
   window.addEventListener('error', function (e) { rep(e.message, e.filename, e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; rep(r && r.message ? r.message : String(r)); });
 })();
-var WRITES = ['saveVoucher','deleteVoucher','saveRequest','decideRequest','saveLeave','decideLeave','returnToWork','saveEmployee','submitPayroll','decidePayroll','saveJe','reconcile','saveSettings','resetUserPin','setArrears','addPromise','setPromise','addCaseFollow','setPerms','saveMorningSettings','backupNow','decideEmpChange','savePayOrder','cancelPayOrder'];
+var WRITES = ['saveVoucher','deleteVoucher','saveRequest','decideRequest','saveLeave','decideLeave','returnToWork','saveEmployee','submitPayroll','decidePayroll','saveJe','reconcile','saveSettings','resetUserPin','setArrears','addPromise','setPromise','addCaseFollow','setPerms','saveMorningSettings','backupNow','decideEmpChange','savePayOrder','cancelPayOrder','commApply'];
 function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500); }
 function swr(key, fn, args, render) {
   var tab = S.tab, had = !!C[key];
@@ -1805,6 +1805,7 @@ function crOnyx_() {
   if (d.none) return OX_EMPTY();
   var t = d.custTotals || {}, f = S.oxf || 'all', q = S.oxq || '';
   var head = '<div class="bento">' + OX_AG.map(function (a) { return '<button class="bx" data-oxf="' + a[0] + '"><small>' + a[1] + '</small><b style="color:' + a[2] + '">' + n2(t[a[0]] || 0) + ' <span>' + oxPct_(t[a[0]] || 0, t.bal) + '%</span></b></button>'; }).join('') + '</div>';
+  var sp = d.custSplit, split = sp ? '<div class="bento">' + [['plat', 'منصات التوصيل والدفع الآجل', sp.platforms], ['trade', 'عملاء الجملة', sp.customers]].map(function (x) { return '<button class="bx' + (f === x[0] ? ' gold' : '') + '" data-oxf="' + x[0] + '"><small>' + x[1] + ' · ' + x[2].count + ' حساب</small><b>' + n2(x[2].bal) + ' <span>ر.س</span></b>' + (x[2].a90p ? '<small style="color:var(--r)">أكثر من 90 يوم ' + n2(x[2].a90p) + '</small>' : '') + '</button>'; }).join('') + '</div>' : '';
   var tot = '<div class="card"><div class="sec-h"><h2>أعمار ديون عملاء الآجل</h2><span class="muted" style="font-size:12.5px">' + (t.count || 0) + ' عميل · ' + n2(t.bal || 0) + ' ر.س</span></div>' +
     oxBar_(OX_AG.map(function (a) { return [t[a[0]] || 0, a[2]]; })) +
     '<p class="muted" style="font-size:12.5px;margin:8px 0 0">الأعمار بطريقة «الأقدم يُسدد أولاً» من دفتر أستاذ العملاء في أونكس.' + (t.credit ? ' أرصدة دائنة (لصالح العملاء): ' + n2(t.credit) + ' ر.س.' : '') + '</p></div>';
@@ -1828,7 +1829,7 @@ function crOnyx_() {
       (red || lim || c.state === 'موقوف' ? '<div style="margin-top:6px">' + (red ? '<span class="st" style="background:var(--r2);color:var(--r)">دين قديم</span>' : '') + (lim ? '<span class="st" style="background:var(--a2);color:var(--a)">فوق الحد</span>' : '') + (c.state === 'موقوف' ? '<span class="st" style="background:#EEF0F3;color:var(--mu)">موقوف في أونكس</span>' : '') + '</div>' : '') + '</div>' +
       '<div style="min-width:104px;text-align:left"><b style="font-size:15px;color:' + (c.bal < 0 ? 'var(--g)' : (red ? 'var(--r)' : 'var(--ink)')) + '">' + n2(c.bal) + '</b>' + (c.limit ? '<small class="muted" style="display:block;font-size:11.5px">من حد ' + n2(c.limit) + '</small>' : '') + '</div></div>';
   }).join('');
-  return head + tot + '<div class="card">' + chips + srch + (rows || empty('check', 'ما فيه عملاء بهذا الفلتر', '')) + '</div>';
+  return split + head + tot + '<div class="card">' + chips + srch + (rows || empty('check', 'ما فيه عملاء بهذا الفلتر', '')) + '</div>';
 }
 
 // ── صفحة حسابات المناديب ──
@@ -1913,7 +1914,7 @@ function oxDash_() {
       '<div class="bento"><button class="bx gold" data-oxg="reps"><small>إجمالي فواتير أونكس · قبل الخصم والمردود</small><b>' + n2(y.sales) + ' <span>ر.س · ' + y.bills + ' فاتورة</span></b>' + cmp(y.sales, 'sales') + '</button>' +
       '<button class="bx" data-oxg="reps"><small>المردودات</small><b>' + n2(y.returns) + ' <span>' + oxPct_(y.returns, y.sales) + '%</span></b></button>' +
       '<button class="bx" data-oxg="credit"><small>تحصيل عملاء الآجل</small><b>' + n2(y.coll) + ' <span>ر.س</span></b>' + cmp(y.coll, 'coll') + '</button>' +
-      '<button class="bx" data-oxg="credit"><small>ديون أكثر من 90 يوم</small><b style="color:var(--r)">' + n2(t.a90p || 0) + ' <span>من ' + n2(t.bal || 0) + '</span></b></button></div>' +
+      '<button class="bx" data-oxg="credit"><small>ديون أكثر من 90 يوم</small><b style="color:var(--r)">' + n2(t.a90p || 0) + ' <span>من ' + n2(t.bal || 0) + '</span></b>' + (d.custSplit ? '<small>العملاء ' + n2(d.custSplit.customers.bal) + ' · المنصات ' + n2(d.custSplit.platforms.bal) + '</small>' : '') + '</button></div>' +
       (by ? '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">' + by + '</div>' : '') +
       (st.length ? '<p style="font-size:12.5px;margin:8px 0 0;color:var(--r)">ترحيل متأخر: ' + st.map(function (p) { return esc(p.branch + ' · ' + p.type + ' (آخر يوم ' + p.last + ')'); }).join('، ') + '</p>' : '') +
       '<p class="muted" style="font-size:11.5px;margin:8px 0 0">صافي الفروع هنا بعد الخصم والمردود، بنفس حساب صفحة الفروع. ومبيعات الفروع تظهر بعد ترحيلها من الكاشير لأونكس.</p>';
@@ -3539,7 +3540,8 @@ function vReq(filter) {
   swr('req', 'requests', [S.t], function (rows) {
     var own = S.me.role === 'owner', f = ['بانتظار الاعتماد', 'معتمد', 'مرفوض', 'الكل'];
     var list = rows.filter(function (r) { return filter === 'الكل' || r.state === filter; });
-    $('view').innerHTML = ph('الطلبات', '', '<button class="btn gd sm" id="nr" style="margin:0">' + I('plus', 16, 2.4) + 'طلب جديد</button>') + '<div class="chips">' + f.map(function (x) { return '<button data-f="' + x + '" class="' + (x === filter ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>' +
+    var cs = own || S.me.role === 'acc';
+    $('view').innerHTML = ph('الطلبات', '', (cs ? '<button class="btn l sm" id="csg" style="margin:0">عمولة المناديب من أونكس</button>' : '') + '<button class="btn gd sm" id="nr" style="margin:0">' + I('plus', 16, 2.4) + 'طلب جديد</button>') + '<div class="chips">' + f.map(function (x) { return '<button data-f="' + x + '" class="' + (x === filter ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>' +
       (list.length ? list.map(function (r) {
         return '<div class="card' + (r.flag && r.state === 'بانتظار الاعتماد' ? ' flagged' : '') + '"><h2>' + esc(r.type) + ' — ' + esc(r.name) + ' <span class="st ' + stCls(r.state) + '">' + esc(r.state) + '</span></h2>' +
           '<div class="kv"><span>' + esc(r.date) + (r.qty ? ' · ' + esc(r.qty) + (r.type === 'أوفر تايم' ? ' ساعة' : ' يوم') : '') + (r.base ? ' · تحصيل ' + n2(r.base) : '') + ' · ' + esc(r.monthLabel) + '</span><b>' + n2(r.amount) + '</b></div>' +
@@ -3549,12 +3551,28 @@ function vReq(filter) {
       }).join('') : '<div class="card">' + empty('inbox', 'ما فيه طلبات', filter === 'بانتظار الاعتماد' ? 'ما فيه شي ينتظر الاعتماد' : '') + '</div>');
     Array.prototype.forEach.call(document.querySelectorAll('.chips button'), function (b) { b.onclick = function () { vReq(b.dataset.f); }; });
     $('nr').onclick = reqForm;
+    if ($('csg')) $('csg').onclick = function () { commForm_(function () { vReq(filter); }); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-ok]'), function (b) { b.onclick = function () { busy(b, true); call('decideRequest', S.t, Number(b.dataset.ok), true, '').then(function () { vReq(filter); }).catch(function (e) { busy(b, false); alert(e.message); }); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-no]'), function (b) { b.onclick = function () {
       var d = modal('<h2>رفض الطلب</h2><label>السبب</label><input id="rr"><button class="btn r" id="ry">رفض</button><div id="rm" class="msg"></div>');
       $('ry').onclick = function () { var x = this; busy(x, true); call('decideRequest', S.t, Number(b.dataset.no), false, $('rr').value).then(function () { d.remove(); vReq(filter); }).catch(function (e) { busy(x, false); msg('rm', e.message); }); };
     }; });
   }).catch(fail);
+}
+// عمولة المناديب: تحصيل الشهر من أونكس × النسبة، ويقترح طلبات «تحصيل مندوب» بالفرق اللي ما انسجل
+function commForm_(done) {
+  var m = S.me.today.slice(0, 7), d = modal('<h2>عمولة المناديب من أونكس</h2><div id="cgb">' + skel() + '</div><div id="cgm" class="msg"></div>');
+  call('commSuggest', S.t, m).then(function (r) {
+    if (r.none) { $('cgb').innerHTML = empty('doc', 'ما وصل ملف أونكس', 'ينزل كل ليلة من نسخة القراءة.'); return; }
+    var can = r.sameMonth && r.rows.some(function (x) { return x.matched && x.add > 0.009; }), tc = r.rows.reduce(function (s, x) { return s + (x.matched ? x.comm : 0); }, 0);
+    $('cgb').innerHTML = '<p class="muted" style="margin-top:0">' + MON_L[Number(r.month.slice(5)) - 1] + ' · تحصيل المندوب في أونكس لين ' + dayLabel(r.date) + ' × ' + Math.round(r.rate * 1000) / 10 + '%. الطلبات تنشأ «بانتظار الاعتماد» وتمر بالاعتماد العادي.</p>' +
+      (r.sameMonth ? '' : '<div class="hint r">بيانات أونكس لشهر ' + MON_L[Number(r.dataMonth.slice(5)) - 1] + '، مو لهذا الشهر — ما ينفع ننشئ منها طلبات.</div>') +
+      '<div class="scroll"><table><tr><th>المندوب</th><th>تحصيل الشهر</th><th>مسجّل</th><th>الفرق</th><th>العمولة</th></tr>' +
+      r.rows.map(function (x) { return '<tr><td>' + esc(x.rep) + '<small class="muted" style="display:block">' + (x.matched ? esc(x.name) : '<span style="color:var(--a)">ما انربط بموظف</span>') + '</small></td><td>' + n2(x.coll) + '</td><td>' + n2(x.done) + '</td><td><b>' + n2(x.add) + '</b></td><td>' + n2(x.comm) + '</td></tr>'; }).join('') +
+      '</table></div>' + (r.rows.length ? '' : empty('check', 'ما فيه تحصيل مناديب هذا الشهر', '')) +
+      (r.rows.some(function (x) { return !x.matched; }) ? '<p class="muted" style="font-size:12px">«ما انربط بموظف»: حساب عام في أونكس، أو اسم المندوب في أونكس ما يطابق موظف وظيفته «مندوب».</p>' : '') + (can ? '<button class="btn" id="cga">إنشاء طلبات التحصيل · عمولة ' + n2(tc) + '</button>' : '<p class="muted">ما فيه فرق ينسجل لموظف مربوط.</p>');
+    if ($('cga')) $('cga').onclick = function () { var b = this; busy(b, true); call('commApply', S.t, m).then(function (x) { d.remove(); toast('انشأ ' + x.made + ' طلب تحصيل مندوب'); if (done) done(); }).catch(function (e) { busy(b, false); msg('cgm', e.message); }); };
+  }).catch(function (e) { $('cgb').innerHTML = ''; msg('cgm', e.message); });
 }
 function reqForm(pre) {
   var T = 'أوفر تايم';
