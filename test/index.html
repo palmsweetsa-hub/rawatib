@@ -929,6 +929,58 @@ tr.tot td{background:#FFFCF4;font-weight:700}
 .fnav [data-ng]{position:relative}
 .fnav [data-ng] .snb{position:absolute;top:2px;inset-inline-start:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--r);color:#fff;font-size:10.5px;font-style:normal;font-weight:700;display:grid;place-items:center;line-height:1}
 .fnav [data-ng] .bdot{position:absolute;top:4px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--gd)}
+
+/* ===== الجوال: ترتيب حسب الشاشات المعتمدة ===== */
+.phs.mo{display:none}
+@media (max-width:959px){
+  body.in{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .wrap{padding-bottom:28px}
+  /* الشريط السفلي: ثابت بعرض الشاشة */
+  .fnav{left:0;right:0;bottom:0;max-width:none;height:calc(64px + env(safe-area-inset-bottom));padding:6px 6px env(safe-area-inset-bottom);border-radius:0;background:#fff;border:0;border-top:1px solid var(--ln);box-shadow:0 -4px 18px rgba(11,28,51,.06);justify-content:space-around;align-items:stretch}
+  .fnav .ni{flex:1;width:auto;height:auto;flex-direction:column;gap:3px;border-radius:12px;padding:4px 0;color:#7A8090;overflow:visible}
+  .fnav .ni span{display:block!important;font-size:10.5px;font-weight:500}
+  .fnav .ni.on{width:auto;padding:4px 0;background:transparent!important;color:var(--n)!important}.fnav .ni.on span{font-weight:700}
+  .fnav .ni svg{width:22px;height:22px}
+  .fnav .fab{width:50px;height:50px;align-self:center;margin-top:-22px;box-shadow:0 6px 16px rgba(201,162,74,.4);border:3px solid #fff}
+  .fnav [data-ng] .snb{top:-2px;inset-inline-start:calc(50% + 2px)}
+  .fnav [data-ng] .bdot{top:2px;inset-inline-end:calc(50% - 15px)}
+  /* رأس الصفحة مختصر، والصفحات تحته */
+  .ph.nb{margin-bottom:12px}
+  .ph.nb .phb{padding:14px 16px 16px;gap:8px;border-radius:16px}
+  .ph.nb .phb>.phs{display:none}
+  .ph.nb .pht{flex-basis:100%}
+  .ph.nb h1{font-size:21px}
+  .ph.nb .pht small{font-size:12px;line-height:1.6}
+  .ph.nb .acts{gap:6px}.ph.nb .acts .btn,.ph.nb .acts a.btn{min-height:36px;font-size:12.5px;padding:0 12px}
+  .phs.mo{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px 2px}.phs.mo::-webkit-scrollbar{display:none}
+  .phs.mo button{flex:none;font:inherit;font-size:12.5px;padding:7px 14px;border-radius:30px;background:#fff;border:1px solid var(--ln);color:#454B59;cursor:pointer;white-space:nowrap}
+  .phs.mo button.on{background:var(--n);border-color:var(--n);color:#fff;font-weight:600}
+  /* مركز القيادة */
+  .nvd{padding:12px 16px 24px}
+  .nvh{padding:16px 16px 18px;border-radius:18px}
+  .nvh-in{gap:0}
+  .nvh .eb{font-size:12px}
+  .nvh h1{font-size:23px;margin-top:2px}
+  .nvh p{font-size:12.5px;margin-top:6px;line-height:1.7}
+  .nvh-s{position:absolute;top:0;inset-inline-end:0;width:auto;margin:0;flex-direction:row}
+  .nvh-s>.phs,#nvpills,#bell{display:none!important}
+  .nvh-t{padding-inline-end:84px}
+  .nvh-a{gap:6px;flex-wrap:nowrap}
+  .nvh-a .ib{width:36px;height:36px}
+  .nvh-a .btn{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;font-size:0;justify-content:center}.nvh-a .btn svg{margin:0}
+  .nvmo .phs.mo{margin:12px -16px 0}
+  .nvk{margin:12px 0 0;gap:10px;background:none;border:0;border-radius:0;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nvkc{border:1px solid var(--ln)!important;border-radius:14px;padding:12px 14px;gap:4px;background:#fff}
+  .nvkc:first-child{grid-column:1/-1}
+  .nvkc .l{font-size:11.5px;line-height:1.4}.nvkc .l svg{display:none}
+  .nvkc b{font-size:22px}.nvkc b small{font-size:11px}
+  .nvkc .pl{font-size:11px;padding:2px 8px}
+  .nvkc .f{display:none}
+  .nvkc:first-child .lg{font-size:11px}
+  .nvg{margin-top:12px;gap:12px}
+  .nvbars{height:200px;gap:5px}.nvb b{font-size:10px}.nvb small{font-size:9.5px}
+  .card .sec-h h2{font-size:16px}
+}
 </style>
 </head>
 <body><style>.side{top:26px!important}</style><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B42318;color:#fff;text-align:center;font:700 13px Tahoma,sans-serif;padding:4px">نسخة تجربة — البيانات منسوخة والإرسال موقوف، أي تعديل هنا ما يأثر على النظام الحقيقي</div>
@@ -1138,7 +1190,7 @@ var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعا�
 function dayLabel(s, wd) { var p = String(s).slice(0, 10).split('-'); if (p.length < 3) return esc(s); var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); return (wd ? DAYS[d.getDay()] + ' ' : '') + Number(p[2]) + ' ' + MON_L[Number(p[1]) - 1]; }
 function stamp(s) { var p = String(s).slice(0, 10).split('-'); return '<div class="stamp"><b>' + Number(p[2]) + '</b><small>' + MON_S[Number(p[1]) - 1] + '</small></div>'; }
 function ini(n) { n = String(n || '').trim(); return esc(n.charAt(0) || '؟'); }
-function ph(title, sub, acts) { return (S.dvBr && DVK.indexOf(S.tab) >= 0 ? '<div class="card" style="background:#E7F1EE;border-color:#CFE3DC;color:#2F6F5F;font-weight:600;font-size:13px">أرقام فرعك فقط' + (S.dvBrNote ? ' — ' + esc(S.dvBrNote) : '') + '. الأجزاء غير المقسّمة حسب الفرع (العقود والمتابعة والربحية) خاصة بالإدارة.</div>' : '') + '<div class="ph nb"><div class="phb"><div class="pht">' + (S.me && ngOf_(S.tab) >= 0 ? '<span class="eb">' + NG[ngOf_(S.tab)][1] + '</span>' : '') + '<h1>' + title + '</h1>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + ngSubs_() + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div></div>' + (S.tab === 'req' && S.side && S.side.indexOf('req') >= 0 && S.side.indexOf('leave') < 0 && canSec_('req') && canSec_('leave') ? '<div class="seg" role="tablist" style="margin-bottom:12px"><button type="button" class="' + (S.rqt !== 'leave' ? 'on' : '') + '" data-rqt="req">الطلبات</button><button type="button" class="' + (S.rqt === 'leave' ? 'on' : '') + '" data-rqt="leave">الإجازات</button></div>' : ''); }
+function ph(title, sub, acts) { return (S.dvBr && DVK.indexOf(S.tab) >= 0 ? '<div class="card" style="background:#E7F1EE;border-color:#CFE3DC;color:#2F6F5F;font-weight:600;font-size:13px">أرقام فرعك فقط' + (S.dvBrNote ? ' — ' + esc(S.dvBrNote) : '') + '. الأجزاء غير المقسّمة حسب الفرع (العقود والمتابعة والربحية) خاصة بالإدارة.</div>' : '') + '<div class="ph nb"><div class="phb"><div class="pht">' + (S.me && ngOf_(S.tab) >= 0 ? '<span class="eb">' + NG[ngOf_(S.tab)][1] + '</span>' : '') + '<h1>' + title + '</h1>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + ngSubs_() + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>' + ngSubs_().replace('class="phs"', 'class="phs mo"') + '</div>' + (S.tab === 'req' && S.side && S.side.indexOf('req') >= 0 && S.side.indexOf('leave') < 0 && canSec_('req') && canSec_('leave') ? '<div class="seg" role="tablist" style="margin-bottom:12px"><button type="button" class="' + (S.rqt !== 'leave' ? 'on' : '') + '" data-rqt="req">الطلبات</button><button type="button" class="' + (S.rqt === 'leave' ? 'on' : '') + '" data-rqt="leave">الإجازات</button></div>' : ''); }
 // الطلبات والإجازات صفحة وحدة (البند ١٨): شريط فوق الصفحتين
 function vReqL_(a) { if (S.rqt === 'leave') vLeave(a); else vReq(a); }
 document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-rqt]') : null; if (!b) return; S.rqt = b.dataset.rqt; go('req', 'keep'); });
@@ -3295,7 +3347,7 @@ function nvDraw_(d, m, cl, tl, crT, items, bf, op, lt, wt) {
     for (var k = n - 1; k >= 0; k--) { var dt = new Date(last + 'T00:00:00'); dt.setDate(dt.getDate() - k); days.push({iso: isoD_(dt), v: brs2.map(function (x) { var t = x.trend, ix = t.length - 1 - k; return ix >= 0 ? Number(t[ix]) || 0 : 0; })}); }
     var tot = days.map(function (x) { return x.v.reduce(function (a, b) { return a + b; }, 0); }), mx = Math.max.apply(null, tot.concat([1])), avg = Math.round(tot.reduce(function (a, b) { return a + b; }, 0) / tot.length), hi = tot.indexOf(Math.max.apply(null, tot));
     $('nvwk').innerHTML = '<div class="sec-h"><h2>مبيعات الفروع هالأسبوع</h2><span class="muted" style="font-size:12px">' + dayLabel(days[0].iso) + ' – ' + dayLabel(days[days.length - 1].iso) + '</span></div>' +
-      '<div class="nvbars">' + days.map(function (x, i) { return '<div class="nvb"><b>' + n2(Math.round(tot[i])) + '</b><div class="st" style="height:' + Math.max(4, Math.round(tot[i] / mx * 190)) + 'px">' + x.v.map(function (v, j) { return v ? '<i style="flex:' + v + ';background:' + CO2[j % 4] + '"></i>' : ''; }).join('') + '</div><small>' + DAYS[new Date(x.iso + 'T00:00:00').getDay()] + '<br>' + Number(x.iso.slice(8)) + '/' + Number(x.iso.slice(5, 7)) + '</small></div>'; }).join('') + '</div>' +
+      '<div class="nvbars">' + days.map(function (x, i) { return '<div class="nvb"><b>' + n2(Math.round(tot[i])) + '</b><div class="st" style="height:' + Math.max(4, Math.round(tot[i] / mx * (innerWidth < 960 ? 140 : 190))) + 'px">' + x.v.map(function (v, j) { return v ? '<i style="flex:' + v + ';background:' + CO2[j % 4] + '"></i>' : ''; }).join('') + '</div><small>' + DAYS[new Date(x.iso + 'T00:00:00').getDay()] + '<br>' + Number(x.iso.slice(8)) + '/' + Number(x.iso.slice(5, 7)) + '</small></div>'; }).join('') + '</div>' +
       '<div class="lg">' + brs2.map(function (x, j) { return '<span><i style="background:' + CO2[j % 4] + '"></i>' + esc(x.name) + '</span>'; }).join('') + '</div>' +
       '<div class="nvft"><span>متوسط اليوم <b>' + n2(avg) + '</b></span><span>أعلى يوم ' + DAYS[new Date(days[hi].iso + 'T00:00:00').getDay()] + ' ' + n2(Math.round(tot[hi])) + '</span></div>';
   } else $('nvwk').innerHTML = '<div class="sec-h"><h2>مبيعات الفروع هالأسبوع</h2></div>' + empty('chart', m ? 'ما فيه أرقام أسبوع في ملخص الصباح' : 'يحمّل ملخص الصباح…', '');
@@ -3320,7 +3372,7 @@ function vDashO() {
     S.odash = d; S.pend = d.kpi.pending; S.dashAt = Date.now(); markNav();
     $('view').innerHTML = '<div class="nvd"><section class="nvh" id="oh"><div class="nvh-in"><div class="nvh-t"><span class="eb" id="nveb">' + dayLabel(isoToday_(), true) + ' · ' + greet() + ' مهند</span><h1 id="nvh1">' + greet() + '، مهند</h1><p id="nvsub"></p></div>' +
       '<div class="nvh-s">' + ngSubs_() + '<div class="nvh-a"><span id="nvpills"></span><button class="ib" id="osq" aria-label="بحث سريع">' + I('srch', 19) + '</button><button class="ib" id="bell" aria-label="قرارات اليوم">' + I('bell', 20) + '</button><button class="btn gd" data-q="tasks">' + I('plus', 16, 2.4) + 'مهمة جديدة</button></div></div></div></section>' +
-      '<div class="nvk" id="nvk">' + '<div class="nvkc"><div class="sk" style="height:70px"></div></div>'.repeat(5) + '</div>' +
+      '<div class="nvmo">' + ngSubs_().replace('class="phs"', 'class="phs mo"') + '</div><div class="nvk" id="nvk">' + '<div class="nvkc"><div class="sk" style="height:70px"></div></div>'.repeat(5) + '</div>' +
       '<div class="nvg"><div class="card nvl" id="odec">' + h3Skel_() + '</div><div class="card" id="nvwk">' + h3Skel_() + '</div><div class="nvc"><div class="card nvnv" id="nvteam">' + h3Skel_() + '</div><div class="card" id="nvhl">' + h3Skel_() + '</div></div></div>' +
       '<div hidden><aside id="h3in"></aside><aside id="h3cr"></aside><button id="ohi"></button><div id="cchb"></div><div id="ccp"></div><div id="ccbm"></div><div id="ost"></div><div id="ochips"></div><div class="dk" id="dk"></div><div id="ddv"></div><div id="dmo"></div><div id="dox"></div><div id="dnav"></div><div id="obento"></div></div></div>';
     h3Fill_();
