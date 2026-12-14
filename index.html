@@ -618,6 +618,160 @@ body[data-tab=tasks] .kpi:nth-child(4){background:#E7F5EC}body[data-tab=tasks] .
 .pxg{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pxh{font-size:13.5px;color:var(--gd3);margin:2px 0 4px}
 @media(max-width:700px){.pxg{grid-template-columns:1fr}}
 .ccq-st{align-self:flex-start;margin:0!important;max-width:100%!important}.ccq-h b{flex:1;min-width:0}
+
+/* ===== مركز المراقبة (مشروع التطوير — بألوان التصميم المعتمد «توقيع شواطئ النخيل») ===== */
+.mon{--m-ok:#3F8A74;--m-okb:#E7F1EE;--m-w:#B97C1E;--m-wb:#FBF0DC;--m-f:#D9525C;--m-fb:#FDEBEC;--m-ln:#E8DFCF;--m-ln2:#F0E9DC;--m-mu:#7A766E;--m-ink:#2B2C2B}
+.mon .mh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mon .mh h2{margin:0;display:flex;align-items:center;gap:10px}.mon .mh h2::before{content:"";width:18px;height:4px;border-radius:4px;background:#F16B74}
+.mon .ov{margin-inline-start:auto;border-radius:20px;padding:4px 12px;font-size:12.5px;font-weight:700}
+.mon .ov.ok{background:var(--m-okb);color:var(--m-ok)}.mon .ov.warn{background:var(--m-wb);color:var(--m-w)}.mon .ov.fail{background:var(--m-fb);color:var(--m-f)}
+.mon .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.mon .mi{border:1px solid var(--m-ln);border-radius:14px;padding:10px 12px;background:#fff;min-width:0}
+.mon .mi .a{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;color:var(--m-ink)}
+.mon .mi .a i{width:8px;height:8px;border-radius:50%;flex:none}.mon .mi .a small{margin-inline-start:auto;font-weight:500;color:var(--m-mu);font-size:11px;white-space:nowrap}
+.mon .mi .b{font-size:12px;color:var(--m-mu);margin-top:4px;line-height:1.7;overflow-wrap:anywhere}
+.mon .mi.fail{border-color:#F3C3C7;background:#FFF8F8}.mon .mi.stale{border-color:#F3C3C7}.mon .mi.late,.mon .mi.none{border-color:#EED9B0}
+.mon i.ok{background:var(--m-ok)}i.mo-late,.mon i.late,.mon i.none{background:#E2A13B}.mon i.stale,.mon i.fail{background:#F16B74}.mon i.run{background:#67D4F0}
+.mon .mst{font-size:12.5px;font-weight:700;color:var(--m-ink);margin:16px 0 0}
+.mon .mq{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.mon .mq div{flex:1 1 150px;border:1px solid var(--m-ln2);border-radius:12px;padding:8px 10px;font-size:11.5px;color:var(--m-mu)}.mon .mq b{display:block;font-size:17px;color:var(--m-ink)}
+.mon .bar{height:6px;border-radius:6px;background:var(--m-ln2);overflow:hidden;margin-top:6px}.mon .bar i{display:block;height:100%;background:#2B2C2B;border-radius:6px}
+.mon table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}.mon td,.mon th{padding:6px 8px;border-bottom:1px solid var(--m-ln2);text-align:right;vertical-align:top}.mon th{color:var(--m-mu);font-weight:600}
+.mon .tw{overflow-x:auto}
+/* ===================== هوية «توقيع شواطئ النخيل» — التصميم المعتمد 8 ديسمبر 2026 =====================
+   المرجع: Palm_Beaches_Approved_Homepage.html. الألوان الأربعة: الكريمي #F4EEE4 · الفحمي #414241 · المرجاني #F16B74 · المريمي #93BFB2
+   هذه الطبقة تعيد تعريف متغيرات النظام كله، فكل الصفحات تتوحد على نفس الهوية بدون تغيير وظائفها. */
+@font-face{font-family:'PMono';src:url(fonts/mono-400.woff2) format('woff2');font-weight:400;font-display:swap}
+:root{--n:#2B2C2B;--n2:#414241;--gd:#F16B74;--gd2:#FDEBEC;--gd3:#D9525C;--cr:#F4EEE4;--ink:#2B2C2B;--mu:#7A766E;--ln:#E8DFCF;--line:#E8DFCF;--bg:#F4EEE4;
+  --b:#2F6F5F;--b2:#E7F1EE;--g:#3F8A74;--g2:#E7F1EE;--r:#D9525C;--r2:#FDEBEC;--a:#B97C1E;--a2:#FBF0DC;
+  --sf:#FFFBF3;--sf2:#FBF6EC;--ln2:#F0E9DC;--ink1:#414241;--coral:#F16B74;--sage:#93BFB2;--sage2:#2F6F5F;--pg:#16181B;--cy:#67D4F0}
+*{font-family:'IBM Plex Sans Arabic',system-ui,Tahoma,Arial,sans-serif}
+body{background:var(--cr);color:var(--ink1);-webkit-font-smoothing:antialiased}
+.num,td,.bx b,.kpi .v{font-feature-settings:"tnum" 1}
+/* البطاقات والعناوين */
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px}
+.modal>.card{background:var(--sf)}
+.sec-h h2::before,.card>h2:first-child::before{content:"";display:inline-block;width:18px;height:4px;border-radius:4px;background:var(--coral);margin-inline-end:4px;flex:none}
+.ph h1{color:var(--ink);font-weight:700;letter-spacing:-.2px}
+/* الأزرار */
+.btn{background:var(--ink);color:var(--sf);border-radius:14px;font-weight:600}
+.btn.l{background:#fff;color:var(--ink);border:1px solid var(--ln)}.btn.l:hover{border-color:var(--ink1)}
+.btn.gd{background:var(--coral);color:#fff}.btn.g{background:var(--g)}.btn.r{background:var(--r)}
+button.lnk,a.lnk.pl{border-color:var(--ln);background:#fff;color:var(--ink);border-radius:10px}
+button.lnk:hover,a.lnk.pl:hover{border-color:var(--ink1)}
+.chips button.on,.seg button.on,.ochips button.on{background:var(--ink)!important;color:var(--sf)!important;border-color:var(--ink)!important}
+input,select,textarea{border-color:var(--ln);background:#fff;border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink1);box-shadow:0 0 0 3px rgba(241,107,116,.18)}
+input[type=checkbox]{accent-color:var(--ink)}
+/* الجداول */
+table th{color:var(--mu);font-weight:600}
+table tr td,table tr th{border-color:var(--ln2)}
+/* القائمة الجانبية بهوية التصميم المعتمد (فاتحة، والنشط فحمي بعلامة مرجانية) */
+@media (min-width:960px){
+.side{background:var(--sf);color:var(--ink1);border-inline-end:1px solid var(--ln);box-shadow:none}
+.side .brand{border-bottom:1px solid var(--ln)}.side .brand img{display:none}
+.side .brand::before{content:"";width:38px;height:34px;flex:none;background:url(brand-heart.svg) center/contain no-repeat}
+.side .brand b{color:var(--ink);font-weight:700}.side .brand small{color:var(--mu)}
+.side .si{color:var(--ink1);font-weight:500}
+.side .si svg{color:var(--mu)}
+.side .si:hover{background:var(--sf2);color:var(--ink)}
+.side .si.on{background:var(--ink);color:var(--sf);font-weight:600;box-shadow:inset -3px 0 0 var(--coral)}
+.side .si.on svg{color:var(--sf)}
+.side .sgl{color:var(--mu);opacity:1}
+.side .who{border-top:1px solid var(--ln)}.side .who b{color:var(--ink)}.side .who small{color:var(--mu)}
+.side .who .ib{color:var(--ink1);border-color:var(--ln)}
+}
+/* شاشة الدخول والبطاقة الرئيسية الداكنة: فحمي بدل الكحلي */
+.hero,.navyc{background:var(--ink)!important}
+.login{background:var(--cr)}
+/* Palm AI: هوية تقنية منفصلة (داكن + سماوي) */
+.palm-ai{background:var(--pg);color:#C8D2DC;border-radius:20px}.palm-ai b.pm{font-family:'PMono',monospace;color:var(--cy);font-weight:400}
+
+/* ===== الأعمدة الثلاثة للصفحة الرئيسية (التصميم المعتمد) ===== */
+body[data-tab="dash"] .wrap{max-width:none;padding:0}
+.h3c{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.h3mid{padding:16px;min-width:0}
+.h3in,.h3cr{background:var(--sf);min-width:0}
+.h3h{display:flex;align-items:center;gap:8px;padding:16px 16px 10px}.h3h h2{margin:0;font-size:18px;font-weight:700}.h3h h2::before{content:"";width:18px;height:4px;border-radius:4px;background:var(--coral)}
+.h3h .cnt{background:var(--coral);color:#fff;border-radius:20px;font-size:12px;padding:1px 9px;font-weight:600}.h3h small{margin-inline-start:auto;color:var(--mu);font-size:12px}
+.h3it{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--ln2);padding:12px 16px;position:relative;cursor:pointer;font-family:inherit}
+.h3it:hover{background:var(--sf2)}
+.h3it::before{content:"";position:absolute;right:0;top:12px;bottom:12px;width:3px;border-radius:3px 0 0 3px;background:var(--ln)}
+.h3it.hi::before{background:var(--coral)}.h3it.md::before{background:#E2B45C}
+.h3it .tt{display:block;font-weight:600;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.h3it .mt{display:block;font-size:11.5px;color:var(--mu);margin-top:2px}.h3it .due{color:var(--gd3)}
+.h3it .rc{display:block;font-size:12px;color:#55554f;margin-top:4px;line-height:1.7}
+.h3em{display:flex;flex-direction:column;align-items:center;gap:6px;padding:30px 16px;color:var(--g)}
+.h3ft{padding:12px 16px 18px}
+.h3cr .cs{padding:0 16px 8px}.h3cr .hu{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--ln2);font-size:13px}.h3cr .hu small{color:var(--mu);font-size:11.5px}
+.h3cr .hu .sq{grid-column:1/-1;display:flex;gap:3px}.h3cr .hu .sq i{width:14px;height:6px;border-radius:3px;background:var(--ink)}.h3cr .hu .sq i.x{background:var(--coral)}
+.h3cr .crewai{margin:14px 12px 4px;background:#E7F1EE;border-radius:20px;padding:14px 12px 8px}
+.h3cr .crewai .hd{display:flex;align-items:center;gap:8px}.h3cr .crewai .pl{width:26px;height:26px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:#fff}
+.h3cr .crewai h3{margin:0;font-size:15px;color:var(--sage2)}.h3cr .crewai .hd small{margin-inline-start:auto;font-size:11.5px;color:var(--sage2)}
+.h3cr .crewai .k3{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 6px;background:#fff;border-radius:14px}.h3cr .crewai .k3 div{padding:8px 10px;font-size:11px;color:var(--mu)}.h3cr .crewai .k3 b{display:block;font-size:19px;color:var(--sage2)}
+.h3cr .agall{display:block;width:100%;border:0;background:none;font-size:12px;color:var(--sage2);font-weight:600;padding:6px 0;font-family:inherit;cursor:pointer}
+.h3cr .palm-ai{margin:14px 12px 16px;padding:16px;font-size:12.5px}
+.palm-ai .hd{display:flex;align-items:center;gap:8px}.palm-ai .hd span{margin-inline-start:auto;font-size:10.5px;color:#7F8B97;border:1px solid #2A3038;border-radius:20px;padding:1px 8px}
+.palm-ai h4{margin:10px 0 6px;color:#fff;font-size:14px}
+.palm-ai .pa-st{display:flex;gap:8px;align-items:center;font-weight:600;color:#E2E8EE;margin-bottom:6px}.palm-ai .pa-st i{width:8px;height:8px;border-radius:50%;background:#6EE7B7}.palm-ai .pa-st.warn i{background:#F2C14E}.palm-ai .pa-st.fail i{background:#F16B74}
+.palm-ai .svc{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #23282F;font-size:12px}
+.palm-ai .svc i{width:7px;height:7px;border-radius:50%;background:#6EE7B7}.palm-ai .svc i.w{background:#F2C14E}.palm-ai .svc span{color:#8792A0;font-size:11px}.palm-ai .svc .n{color:#C8D2DC;font-size:12px}
+.palm-ai .pa-go{display:block;width:100%;margin-top:10px;background:#2A3038;border:0;color:#E2E8EE;border-radius:9px;padding:7px;font-size:12px;font-family:inherit;cursor:pointer}
+/* الملخص الداكن داخل العمود الأوسط: فحمي بدل الكحلي */
+.cch{background:var(--ink)!important;box-shadow:none!important;border-radius:20px!important}
+@media (min-width:960px){
+ .h3c{grid-template-columns:330px minmax(0,1fr)}
+ .h3in{border-inline-end:1px solid var(--ln);position:sticky;top:0;height:100vh;overflow:auto}
+ .h3cr{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--ln);align-items:start}
+ .h3mid{padding:20px 22px 28px}
+}
+@media (min-width:1380px){
+ .h3c{grid-template-columns:340px minmax(0,1fr) 300px}
+ .h3cr{grid-column:auto;display:block;border-top:0;border-inline-start:1px solid var(--ln);position:sticky;top:0;height:100vh;overflow:auto}
+}
+@media (max-width:959px){
+ .h3c{display:flex;flex-direction:column}.h3mid{order:1}.h3in{order:2;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}.h3cr{order:3;background:transparent}
+ .h3cr .cs{background:var(--sf);margin:14px 12px 0;border:1px solid var(--ln);border-radius:20px;padding-bottom:12px}
+}
+
+/* مربع البحث في القائمة بنمط شريط الأوامر المعتمد */
+.side .new{background:var(--sf2)!important;border:1px solid var(--ln)!important;color:var(--mu)!important;border-radius:12px!important;justify-content:flex-start!important;font-weight:500!important;box-shadow:none!important}
+.side .new kbd,.side .new small{font-family:'PMono',monospace;font-size:10.5px;border:1px solid var(--ln);border-radius:5px;padding:1px 6px;background:#fff;color:var(--mu)}
+
+/* الشريط السفلي في الجوال بنمط التصميم المعتمد: فاتح، والنشط فحمي */
+.fnav{background:var(--sf);border:1px solid var(--ln);box-shadow:0 10px 28px rgba(43,44,43,.14)}
+.fnav .ni{color:var(--mu)}.fnav .ni.on{background:var(--ink);color:var(--sf)}
+.fnav .fab{background:var(--coral);color:#fff}
+.fnav .bdot,.side .bdot{background:var(--coral)}
+body[data-tab="dash"] .wrap{overflow-x:hidden}
+@media (max-width:700px){body.in{padding-top:38px}}
+
+/* خ١: منع التمدد الأفقي للصفحة على الجوال (المنصات والعقود وغيرها) — الجداول والأشرطة الداخلية تبقى تتمرر داخل مكانها */
+main.wrap{overflow-x:clip}
+@media (max-width:700px){.ph{flex-wrap:wrap;min-width:0}.ph>div{min-width:0}.ph h1{overflow-wrap:anywhere}}
+
+/* ===== الجداول الموحدة والنماذج (الهوية المعتمدة) ===== */
+.tx-bar{display:flex;align-items:center;gap:10px;margin:10px 0 6px;flex-wrap:wrap}
+.tx-s{flex:1 1 220px;max-width:360px;display:flex;align-items:center;gap:8px;border:1px solid var(--ln);background:var(--sf2);border-radius:12px;padding:0 12px;margin:0;color:var(--mu)}
+.tx-s input{border:0!important;background:transparent!important;min-height:38px!important;padding:6px 0!important;box-shadow:none!important;font-size:13.5px}
+.tx-n{font-size:12px;color:var(--mu)}
+th.tx-th{cursor:pointer;user-select:none;white-space:nowrap}th.tx-th:hover{color:var(--ink)}
+th.tx-th::after{content:"↕";opacity:.35;font-size:10px;margin-inline-start:4px}th.tx-th[data-dir=asc]::after{content:"▲";opacity:.9;color:var(--coral)}th.tx-th[data-dir=desc]::after{content:"▼";opacity:.9;color:var(--coral)}
+#view table tbody tr:hover td,#view table tr:hover td{background:var(--sf2)}
+#view table{border-collapse:collapse}
+#view th{position:sticky;top:0;background:var(--sf);z-index:1}
+/* النماذج: حقول أوضح ومسافات موحدة */
+label{color:var(--ink1);font-weight:600;font-size:12.5px}
+.modal>.card label{margin-top:12px}
+.modal>.card h2{font-size:18px}
+.msg{border-radius:12px}
+.toast{background:var(--ink)!important;color:var(--sf)!important;border-radius:12px!important}
+.empty .ei{color:var(--coral)}
+
+/* كل البطاقات الداكنة (رؤوس الأقسام والمهام والدخول): فحمي الهوية بدل الكحلي، والذهبي مرجاني/مريمي */
+.h6,.oh,.tkhero,.cch{background:var(--ink)!important;box-shadow:none!important}
+.h6 .cch-g,.cch-g{display:none}
+.login{background:var(--cr)!important}
+.login .lg-top b{color:var(--ink)}.login .lg-top small{color:var(--mu)}.login .lg-top img{content:url(brand-heart.svg);width:64px;height:58px}
+.tx-f{width:auto;min-height:38px!important;padding:4px 30px 4px 12px!important;font-size:12.5px!important;border-radius:12px!important;max-width:200px}
 </style>
 </head>
 <body>
@@ -1862,7 +2016,7 @@ function vSys() {
     $('view').innerHTML = ph('النظام', 'للمالك فقط · الصلاحيات وحالة التشغيل والسجل') + bento +
       '<div class="cols"><div><div class="card"><div class="sec-h"><h2>المستخدمين والصلاحيات</h2><button class="lnk" data-go="set">تعيين الرموز</button></div>' + users +
       '<p class="muted" style="margin:12px 0 0;font-size:12.5px">الدخول برمز مشفّر: المالك من 6 إلى 8 أرقام والباقي من 4 إلى 8 · 5 محاولات خاطئة تقفل 15 دقيقة · 10 في اليوم تقفل الموظف 24 ساعة وتوصلك تنبيه · القفل ما يمس الأجهزة اللي دخل منها صاحب الحساب قبل · الجلسة تنتهي بعد ساعتين بدون استخدام أو 12 ساعة من الدخول.</p></div>' + '<div class="card" id="pmc">' + skel() + '</div></div>' +
-      '<div><div class="card" id="hlc">' + skel() + '</div><div class="card"><div class="sec-h"><h2>السجل</h2></div><div class="chips" role="tablist" aria-label="تصفية السجل">' +
+      '<div><div class="card mon" id="monc">' + skel() + '</div><div class="card" id="hlc">' + skel() + '</div><div class="card"><div class="sec-h"><h2>السجل</h2></div><div class="chips" role="tablist" aria-label="تصفية السجل">' +
       [['ops', 'العمليات'], ['man', 'التعديلات اليدوية'], ['in', 'الدخول'], ['all', 'الكل']].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (S.lf === o[0]) + '" class="' + (S.lf === o[0] ? 'on' : '') + '" data-lf="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
       '</div><div id="lgl"></div></div></div></div>';
     var rows = lg.filter(function (r) { return S.lf === 'all' || lgKind_(r) === S.lf; }).slice(0, 100), day = '', h = '';
@@ -1872,7 +2026,7 @@ function vSys() {
       h += '<div class="row"><div class="rx" style="flex:1"><b' + (m ? ' style="color:var(--r)"' : '') + '>' + esc(r.act) + (r.det ? ' <span style="font-weight:500">— ' + esc(r.det) + '</span>' : '') + '</b><small>' + esc(r.user) + (m ? ' · تعديل مباشر في ملف البيانات من خارج النظام' : '') + '</small></div><div class="muted" style="font-size:12.5px;white-space:nowrap">' + esc(r.at.slice(11)) + '</div></div>';
     });
     $('lgl').innerHTML = h || empty('check', 'ما فيه شي في هذي القائمة');
-    sysHealth_(); sysPerms_();
+    monCenter_(); sysHealth_(); sysPerms_();
     Array.prototype.forEach.call(document.querySelectorAll('#view [data-lf]'), function (b) { b.onclick = function () { S.lf = b.dataset.lf; vSys(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#view [data-go]'), function (b) { b.onclick = function () { go(b.dataset.go); }; });
   }).catch(fail);
@@ -2200,7 +2354,7 @@ function vSalla() {
     var d = C.salla; if (S.tab !== tab || !d) return;
     if (d.none) { $('view').innerHTML = ph('سلة', 'متجر الجملة') + '<div class="card">' + empty('receipt', 'ما وصل ملف سلة بعد', 'يتحدّث كل صباح من موصل سلة.') + '</div>'; return; }
     var st = function (s) { return '<span class="st" style="background:#EEF0F3;color:var(--ink)">' + esc(s) + '</span>'; };
-    var bento = '<div class="bento"><div class="bx gold"><small>أمس</small><b>' + n2(d.yTotal || 0) + ' <span>ر.س · ' + pl_(d.yCount || 0, 'req') + '</span></b></div>' +
+    var bento = (d.stale ? '<div class="card" style="border-color:#F3C3C7;background:#FFF8F8;color:#B42318;font-weight:700;display:flex;gap:8px;align-items:center">' + I('alert', 18) + ' بيانات سلة قديمة — آخر تحديث ' + esc(d.updatedAt || d.fileAt || '؟') + (d.ageTxt ? ' (' + esc(d.ageTxt) + ')' : '') + '. الأرقام تحت ليست مباشرة.</div>' : '') + '<div class="bento"><div class="bx gold"><small>أمس</small><b>' + n2(d.yTotal || 0) + ' <span>ر.س · ' + pl_(d.yCount || 0, 'req') + '</span></b></div>' +
       '<div class="bx"><small>من بداية الشهر</small><b>' + n2(d.monthTotal || 0) + ' <span>ر.س · ' + pl_(d.monthCount || 0, 'req') + '</span></b></div>' +
       '<div class="bx"><small>سلات متروكة</small><b' + ((d.carts || []).length ? ' style="color:var(--a)"' : '') + '>' + (d.carts || []).length + ' <span>· ' + n2((d.carts || []).reduce(function (s, c) { return s + (c.total || 0); }, 0)) + ' ر.س</span></b></div>' +
       '<div class="bx"><small>بانتظار التنفيذ</small><b>' + (d.orders || []).filter(function (o) { return !/تم التنفيذ|مكتمل|ملغي|تم التوصيل/.test(o.status); }).length + ' <span>طلب</span></b></div></div>';
@@ -2904,13 +3058,15 @@ function dNav_(d, m, cl, tl) {
 function vDashO() {
   swr('dash', 'dash', [S.t], function (d) {
     S.odash = d; S.pend = d.kpi.pending; S.dashAt = Date.now(); markNav();
-    $('view').innerHTML = '<section class="cch" id="oh"><div class="cch-g"></div><div class="cch-top"><div class="cch-hi"><small><i class="cclive"></i>' + dayLabel(isoToday_(), true) + ' · شواطئ النخيل · مباشر</small><h1>' + greet() + '، مهند</h1></div>' +
+    $('view').innerHTML = '<div class="h3c"><aside class="h3in" id="h3in" aria-label="الوارد">' + h3Skel_() + '</aside><div class="h3mid">' + '<section class="cch" id="oh"><div class="cch-g"></div><div class="cch-top"><div class="cch-hi"><small><i class="cclive"></i>' + dayLabel(isoToday_(), true) + ' · شواطئ النخيل · مباشر</small><h1>' + greet() + '، مهند</h1></div>' +
       '<div class="cch-a"><button type="button" class="ohi" id="ohi" data-go="box"></button><button class="ib" id="osq" aria-label="بحث سريع">' + I('srch', 20) + '</button><button class="ib" id="bell" aria-label="قرارات اليوم">' + I('bell', 21) + '</button><button class="qbtn gd" data-q="tasks">' + I('plus', 17, 2.4) + 'مهمة جديدة</button></div></div>' +
       '<div class="cch-body" id="cchb"><div class="sk" style="height:220px;opacity:.15"></div></div></section>' +
       '<div class="ccs"><h2>نبض الأقسام</h2><span>اضغط أي قسم ينقلك له</span></div><div class="ccp" id="ccp"></div>' +
       '<div class="ccrow"><div class="card" id="ccbm"></div><div class="card dmn ccm"><div class="sec-h"><h2>المال خلال 7 أيام</h2></div><div class="ost" id="ost"></div><div class="qa"><button class="qbtn" data-q="req">طلب جديد</button><button class="qbtn" data-q="leave">نموذج إجازة</button></div></div></div>' +
       '<div class="ochips" id="ochips"></div>' +
-      '<div hidden><div class="dk" id="dk"></div><div class="card" id="ddv"></div><div class="card dmo" id="dmo"></div><div class="card" id="dox"></div><div class="dnav" id="dnav"></div><div class="ob" id="obento"></div></div>';
+      '<div hidden><div class="dk" id="dk"></div><div class="card" id="ddv"></div><div class="card dmo" id="dmo"></div><div class="card" id="dox"></div><div class="dnav" id="dnav"></div><div class="ob" id="obento"></div></div>' +
+      '</div><aside class="h3cr" id="h3cr" aria-label="الطاقم و Palm AI">' + h3Skel_() + '</aside></div>';
+    h3Fill_();
     var ohb = $('ohi'); if (ohb) ohb.onclick = function () { S.bxv = 'wait'; go('box'); };
     oDraw_(); oLoad_(); oxDash_(); if (!S.tk) tkLoad_().catch(function () {});
     Array.prototype.forEach.call(document.querySelectorAll('[data-q]'), function (a) { a.onclick = function () { var q = a.dataset.q; go(q); if (q === 'req') reqForm(); if (q === 'leave') leaveForm(); if (q === 'tasks' && typeof tkNew_ === 'function') setTimeout(function () { if (S.tk) tkNew_(); }, 400); }; });
@@ -3066,17 +3222,20 @@ function vEmps(filter) {
         var jr = Object.keys(jb).map(function (k) { return {l: k, v: jb[k]}; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 4);
         return h6_({sm: true, kick: 'الفريق', num: on.length, unit: 'موظف على رأس العمل', sub: 'رواتبهم <em>' + n2(sal) + '</em> ر.س شهريًا' + (lv ? ' · <em>' + lv + '</em> في إجازة' : ''), cdTo: h6At_(iso), cdLabel: 'باقي على صرف رواتب ' + MON_L[nw.getMonth()] + '<b>يوم 1 ' + MON_L[pd.getMonth()] + '</b>', cdLate: 'اليوم يوم الصرف', mid: jr.length ? h6Rows_(jr, 'حسب الوظيفة') : ''}); })() +
       '<input id="eq" type="search" placeholder="ابحث بالاسم أو الرقم" value="' + esc(q) + '" style="margin-bottom:12px">' +
-      '<div class="chips">' + f.map(function (x) { return '<button data-f="' + x + '" class="' + (x === filter ? 'on' : '') + '">' + (x === 'ناقص' ? 'بيانات ناقصة' : x) + ' · ' + cnt(x) + '</button>'; }).join('') + '</div>' +
+      (S.ev === 'table' ? '' : '<div class="chips">' + f.map(function (x) { return '<button data-f="' + x + '" class="' + (x === filter ? 'on' : '') + '">' + (x === 'ناقص' ? 'بيانات ناقصة' : x) + ' · ' + cnt(x) + '</button>'; }).join('') + '</div>') +
+      '<div class="chips evw" role="tablist" style="margin-top:-4px">' + [['list', 'قائمة'], ['table', 'جدول']].map(function (v) { return '<button type="button" role="tab" data-ev="' + v[0] + '" aria-selected="' + ((S.ev || 'list') === v[0]) + '" class="' + ((S.ev || 'list') === v[0] ? 'on' : '') + '">' + v[1] + '</button>'; }).join('') + '</div>' +
+      (S.ev === 'table' ? '<div class="card" style="padding:12px 16px"><div class="tw"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الوظيفة</th><th>الحالة</th><th>الراتب</th></tr></thead><tbody>' + list.map(function (e) { return '<tr class="clk" data-id="' + e.id + '"><td>' + e.id + '</td><td><b>' + esc(e.short || e.name) + '</b></td><td>' + esc(String(e.job || '').trim() || 'بدون') + '</td><td>' + esc(e.status) + '</td><td>' + (e.salary !== undefined && e.salary !== '' ? n2(e.salary) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' :
       '<div class="card" style="padding:4px 16px">' + (rows.length ? rows.map(function (e) {
         return '<div class="row clk er" data-id="' + e.id + '" data-q="' + esc(e.name + ' ' + e.short + ' ' + e.id) + '"><span class="av">' + ini(e.short) + '</span><div class="rx"><b>' + esc(e.short) + ' <span class="st ' + stCls(e.status) + '">' + e.status + '</span>' + (e.pending ? '<span class="st s4">متأخرات معلّقة</span>' : '') + '</b><small>' + e.id + ' · ' + esc(e.job) + ' · ' + n2(e.salary) + '</small></div><div class="v">' +
           (e.pending ? 'معلّق' + (e.adv ? '<small style="color:var(--a);font-weight:500">مصروف مقدماً ' + n2(e.adv) + '</small>' : '') : n2(e.bal)) + '</div></div>';
-      }).join('') : empty('users', 'ما فيه موظفين هنا')) + '</div>' +
+      }).join('') : empty('users', 'ما فيه موظفين هنا')) + '</div>') +
       '<p class="muted" style="padding:0 4px">الرقم جنب كل موظف = الباقي له بعد آخر مسير معتمد. «معلّق» = متأخراته ما انعتمدت.</p>';
     function fq() { var v = S.eq = $('eq').value.trim(); Array.prototype.forEach.call(document.querySelectorAll('.er'), function (r) { r.style.display = !v || r.dataset.q.indexOf(v) >= 0 ? '' : 'none'; }); }
     $('eq').oninput = fq; if (q) fq();
     h6Go_();
-    Array.prototype.forEach.call(document.querySelectorAll('.chips button'), function (b) { b.onclick = function () { vEmps(b.dataset.f); }; });
-    Array.prototype.forEach.call(document.querySelectorAll('.row.clk'), function (r) { r.onclick = function () { vEmp(r.dataset.id); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.chips button[data-f]'), function (b) { b.onclick = function () { vEmps(b.dataset.f); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.chips button[data-ev]'), function (b) { b.onclick = function () { S.ev = b.dataset.ev; vEmps(filter); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.row.clk, tr.clk'), function (r) { r.onclick = function () { vEmp(r.dataset.id); }; });
     $('addE').onclick = function () { empForm({}); };
     warmEmps(list); eMissPaint_();
   }).catch(fail);
@@ -3478,6 +3637,129 @@ function vSet() {
     $('spb').onclick = function () { var b = this; if (!/^\d{4,8}$/.test($('sp').value)) return msg('spm', 'الرمز من 4 إلى 8 أرقام'); busy(b, true); call('resetUserPin', S.t, Number($('su').value), $('sp').value).then(function () { busy(b, false); $('sp').value = ''; msg('spm', 'انحفظ الرمز', true); }).catch(function (e) { busy(b, false); msg('spm', e.message); }); };
     $('mypin').onclick = function () { pinModal(false); };
   }).catch(fail);
+}
+
+
+
+
+// ===== الجداول الموحدة: بحث وفرز وتصفية لكل جدول في النظام (مشروع التطوير — الهوية المعتمدة) =====
+// يشتغل تلقائياً على أي جدول فيه 6 صفوف أو أكثر. الجدول اللي ما يبي تحسين يتعلّم data-plain
+function tnorm_(v) { return String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase().trim(); }
+function tnum_(v) { var t = tnorm_(v).replace(/[,٬\s]/g, '').replace(/[^\d.\-]/g, ''); return t && !isNaN(Number(t)) && /\d/.test(t) ? Number(t) : null; }
+function tCell_(r, ci) { var c = r.children[ci]; if (!c) return ''; var s = c.querySelector('select'); return s ? ((s.options[s.selectedIndex] || {}).text || '').trim() : c.textContent.trim(); }
+function tEnhance_(root) {
+  Array.prototype.forEach.call((root || document).querySelectorAll('#view table:not([data-plain]):not([data-tx])'), function (tb) {
+    var rows = Array.prototype.slice.call(tb.querySelectorAll('tr')), head = rows[0];
+    if (!head || !head.querySelector('th')) return;
+    var body = rows.slice(1).filter(function (r) { return !r.querySelector('th') && !/\bsep\b/.test(r.className); });
+    tb.setAttribute('data-tx', '1');
+    if (body.length < 6) return;
+    var bar = document.createElement('div'); bar.className = 'tx-bar';
+    bar.innerHTML = '<label class="tx-s">' + I('srch', 15) + '<input type="search" placeholder="ابحث في الجدول…" aria-label="بحث في الجدول"></label><span class="tx-n">' + body.length + ' صف</span>';
+    var host = tb.closest('.scroll,.tw,.dvtw') || tb; host.parentNode.insertBefore(bar, host);
+    var inp = bar.querySelector('input'), cnt = bar.querySelector('.tx-n'), fl = [];
+    // فلاتر الأعمدة: للجداول الكبيرة (12 صف فأكثر)، لكل عمود نصي قيمه قليلة (2 إلى 10 قيم، كل قيمة حتى 60 حرف)
+    if (body.length >= 12) Array.prototype.forEach.call(head.querySelectorAll('th'), function (th, ci) {
+      var name = th.textContent.trim(); if (!name) return;
+      var vals = {}; body.forEach(function (r) { var t = tCell_(r, ci); if (t && t.length <= 60) vals[t] = (vals[t] || 0) + 1; });
+      var ks = Object.keys(vals); if (ks.filter(function (k) { return tnum_(k) !== null; }).length > ks.length / 2) return; // أعمدة المبالغ والأرقام لا تُفلتر
+      if (ks.length < 2 || ks.length > 10 || ks.reduce(function (a, k) { return a + vals[k]; }, 0) < body.length * 0.8) return;
+      var sel = document.createElement('select'); sel.className = 'tx-f'; sel.setAttribute('aria-label', 'تصفية حسب ' + name);
+      sel.innerHTML = '<option value="">' + esc(name) + ': الكل</option>' + ks.sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + vals[k] + ')</option>'; }).join('');
+      bar.insertBefore(sel, cnt); fl.push({ci: ci, sel: sel});
+    });
+    var apply = function () {
+      var q = tnorm_(inp.value), n = 0, act = fl.filter(function (f) { return f.sel.value; });
+      body.forEach(function (r) {
+        var show = (!q || tnorm_(r.textContent).indexOf(q) >= 0) && act.every(function (f) { return tCell_(r, f.ci) === f.sel.value; });
+        r.style.display = show ? '' : 'none'; if (show) n++;
+      });
+      cnt.textContent = (q || act.length) ? n + ' من ' + body.length : body.length + ' صف';
+    };
+    inp.addEventListener('input', apply); fl.forEach(function (f) { f.sel.addEventListener('change', apply); });
+    Array.prototype.forEach.call(head.querySelectorAll('th'), function (th, ci) {
+      if (!th.textContent.trim()) return;
+      th.classList.add('tx-th'); th.setAttribute('role', 'button'); th.tabIndex = 0; th.title = 'فرز';
+      var sort = function () {
+        var dir = th.dataset.dir === 'asc' ? 'desc' : 'asc';
+        Array.prototype.forEach.call(head.querySelectorAll('th'), function (x) { delete x.dataset.dir; });
+        th.dataset.dir = dir;
+        var parent = body[0].parentNode, cell = function (r) { return tCell_(r, ci); };
+        body.sort(function (a, b) { var x = cell(a), y = cell(b), nx = tnum_(x), ny = tnum_(y), r = (nx !== null && ny !== null) ? nx - ny : tnorm_(x).localeCompare(tnorm_(y), 'ar'); return dir === 'asc' ? r : -r; });
+        body.forEach(function (r) { parent.appendChild(r); });
+      };
+      th.addEventListener('click', sort); th.addEventListener('keydown', function (e) { if (e.key === 'Enter') sort(); });
+    });
+  });
+}
+(function () { var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(function () { tEnhance_(document); }, 120); }); document.addEventListener('DOMContentLoaded', function () { var v = document.getElementById('app'); if (v) mo.observe(v, {childList: true, subtree: true}); }); })();
+// ===== فروع الموظفين: المالك يربط كل موظف بفرعه (مدير الفرع يشوف موظفي فرعه فقط) =====
+function h3Skel_() { return '<div style="padding:18px"><div class="sk" style="height:18px;width:50%"></div><div class="sk" style="height:60px;margin-top:14px"></div><div class="sk" style="height:60px;margin-top:10px"></div></div>'; }
+function h3Fill_() {
+  bxLoad_(function () { if (S.tab === 'dash') h3Inbox_(); });
+  if (!S.tk) tkLoad_().then(function () { if (S.tab === 'dash') h3Crew_(); }, function () {}); else h3Crew_();
+  call('monitorBoard', S.t).then(function (m) { C.mon = m; if (S.tab === 'dash') h3Crew_(); }, function () {});
+}
+function h3Inbox_() {
+  var box = $('h3in'); if (!box) return;
+  var o = bxSplit_(), L = (o.wait || []).slice(0, 12), fu = (o.todo || []).length;
+  var it = L.map(function (x, i) {
+    var lv = /عاجل|اليوم|فات/.test((x.dl || '') + (x.t || '')) ? 'hi' : (x.kind === 'dec' ? 'md' : 'lo');
+    return '<button type="button" class="h3it ' + lv + '" data-go="box"><span class="tt">' + esc(x.t || x.t2 || '') + '</span><span class="mt">' + esc(x.src || '') + (x.dl ? ' · <b class="due">' + esc(x.dl) + '</b>' : '') + '</span>' + (x.rec ? '<span class="rc">' + esc(String(x.rec).slice(0, 110)) + '</span>' : '') + '</button>';
+  }).join('') || '<div class="h3em">' + I('check', 22) + '<b>ما فيه شي ينتظر قرارك</b></div>';
+  box.innerHTML = '<div class="h3h"><h2>الوارد</h2><span class="cnt">' + (o.wait || []).length + '</span><small>' + fu + ' للمتابعة</small></div>' + it +
+    '<div class="h3ft"><button type="button" class="lnk" data-go="box">كل الوارد ←</button></div>';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-go]'), function (a) { a.onclick = function () { S.bxv = 'wait'; go('box'); }; });
+}
+function h3Crew_() {
+  var box = $('h3cr'); if (!box) return;
+  var T = (S.tk && S.tk.tasks) || [], who = {}, td = isoToday_();
+  T.forEach(function (x) { if (!/^(new|prog|returned)$/.test(x.state)) return; var w = x.who || ''; who[w] = who[w] || {n: 0, late: 0}; who[w].n++; if (String(x.due || '').slice(0, 10) < td) who[w].late++; });
+  var NM = {owner: 'المالك', acc: 'المحاسب', store: 'أمين المستودع', b1: 'فرع العزيزية', b2: 'فرع المطار', claude: 'كلود'};
+  var hu = Object.keys(NM).filter(function (k) { return who[k]; }).map(function (k) { var w = who[k], sq = ''; for (var i = 0; i < Math.min(w.n, 10); i++) sq += '<i' + (i < w.late ? ' class="x"' : '') + '></i>'; return '<div class="hu"><b>' + NM[k] + '</b><small>' + w.n + ' مفتوحة' + (w.late ? ' · <span style="color:var(--r)">' + w.late + ' متأخرة</span>' : '') + '</small><div class="sq">' + sq + '</div></div>'; }).join('') || '<small class="muted">ما فيه مهام مفتوحة</small>';
+  var of = C.offices && !C.offices.none ? C.offices : null, pend = of ? ((of['اللوحة'] || {})['طلبات_الموافقة'] || []).filter(function (a) { return a['القرار'] === 'معلّق'; }).length : 0;
+  var m = C.mon, pal = '';
+  if (m) {
+    var bad = (m.sources || []).concat(m.jobs || []).filter(function (x) { return x.state === 'stale' || x.state === 'fail'; });
+    pal = '<div class="pa-st ' + m.overall + '"><i></i>' + ({ok: 'كل الأنظمة سليمة', warn: m.counts.warn + ' تحتاج انتباه', fail: m.counts.bad + ' متوقفة أو فيها خطأ'}[m.overall]) + '</div>' +
+      bad.slice(0, 4).map(function (x) { return '<div class="svc"><i class="w"></i><span class="n">' + esc(x.name) + '</span><span>' + esc(x.ageTxt || MON_ST[x.state] || '') + '</span></div>'; }).join('') +
+      '<div class="svc"><i></i><span class="n">زمن المهام الآلية اليوم</span><span>' + ((m.quota || {}).usedMin || 0) + ' / 90 د</span></div>';
+  } else pal = '<div class="svc"><i class="w"></i><span class="n">جاري الفحص…</span></div>';
+  box.innerHTML = '<div class="cs"><div class="h3h"><h2>الطاقم البشري</h2><small>المهام المفتوحة</small></div>' + hu + '<button type="button" class="lnk" data-go="tasks" style="margin-top:8px">المهام ←</button></div>' +
+    '<div class="crewai"><div class="hd"><span class="pl">' + I('office', 14) + '</span><h3>الطاقم الذكي</h3><small>' + (of ? 'متصل' : 'ما وصل تحديث') + '</small></div><div class="k3"><div><b>' + pend + '</b>ينتظرون قرارك</div><div><b>' + (of && of['التاريخ'] ? esc(String(of['التاريخ']).slice(5)) : '—') + '</b>آخر تقرير</div></div><button type="button" class="agall" data-go="offices">مكاتب الذكاء ←</button></div>' +
+    '<div class="palm-ai"><div class="hd"><b class="pm">Palm AI</b><span>صيانة النظام</span></div><h4>حالة النظام</h4>' + pal + '<button type="button" class="pa-go" data-go="sys">مركز المراقبة ←</button></div>';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-go]'), function (a) { a.onclick = function () { go(a.dataset.go); }; });
+}
+// ===== إدارة المستخدمين: حساب لكل موظف، الدور والفروع والعمليات (مشروع التطوير — المرحلة و) =====
+// ===== مركز المراقبة: حالة كل المهام الآلية ومصادر البيانات من مكان واحد (مشروع التطوير — المرحلة د) =====
+var MON_ST = {ok: 'سليم', late: 'متأخر', stale: 'متوقف', none: 'ما فيه بيانات', fail: 'خطأ', run: 'يعمل الآن'};
+function monCenter_() {
+  var box = $('monc'); if (!box) return;
+  call('monitorBoard', S.t).then(function (m) {
+    if (!$('monc')) return;
+    var ov = {ok: 'كل شي سليم', warn: m.counts.warn + ' يحتاج انتباه', fail: m.counts.bad + ' متوقف أو فيه خطأ' + (m.counts.warn ? ' · ' + m.counts.warn + ' تنبيه' : '')}[m.overall];
+    var card = function (x, sub) { var st = x.state || 'none'; return '<div class="mi ' + st + '"><div class="a"><i class="' + st + '"></i>' + esc(x.name) + '<small>' + (MON_ST[st] || st) + '</small></div><div class="b">' + sub + '</div></div>'; };
+    var src = m.sources.map(function (x) {
+      var sub = (x.at ? 'آخر تحديث ' + esc(x.at) + (x.ageTxt ? ' (' + esc(x.ageTxt) + ')' : '') : 'ما وصل تحديث') + ' · ' + esc(x.layer) +
+        (x.note ? '<br>' + esc(x.note) : '') + (x.err ? '<br><b style="color:var(--m-f)">' + esc(x.err) + '</b>' : '') + (x.dup > 1 ? '<br>نسخ مكررة بنفس الاسم: ' + x.dup : '');
+      return card(x, sub);
+    }).join('');
+    var jobs = m.jobs.map(function (j) {
+      var sub = (j.lastOk ? 'آخر نجاح ' + esc(j.lastOk) + (j.ageTxt ? ' (' + esc(j.ageTxt) + ')' : '') : 'ما سجّل نجاح بعد') +
+        (j.lastFail ? '<br>آخر فشل ' + esc(j.lastFail) + (j.err ? ' — ' + esc(j.err) : '') : '') + (j.ms ? '<br>مدة آخر تشغيلة ' + Math.round(j.ms / 100) / 10 + ' ث' : '');
+      return card(j, sub);
+    }).join('');
+    var q = m.quota || {}, pct = Math.min(100, Math.round((q.usedMin || 0) / (q.limitMin || 90) * 100)), db = m.db || {};
+    var rec = (m.recent || []).map(function (r) { return '<tr><td>' + esc(r.at) + '</td><td>' + esc((m.jobs.filter(function (j) { return j.id === r.job; })[0] || {name: r.job}).name) + '</td><td style="color:' + (r.status === 'ok' ? 'var(--m-ok)' : 'var(--m-f)') + ';font-weight:700">' + (r.status === 'ok' ? 'نجحت' : 'فشلت') + '</td><td>' + Math.round(r.ms / 100) / 10 + ' ث</td><td>' + esc(r.note) + '</td></tr>'; }).join('');
+    box.innerHTML = '<div class="mh"><h2>مركز المراقبة</h2><span class="muted" style="font-size:12px">' + esc(m.env) + ' · تحدّث ' + esc(String(m.now).slice(11)) + '</span><span class="ov ' + m.overall + '">' + ov + '</span></div>' +
+      '<div class="mst">مصادر البيانات — آخر تحديث ناجح</div><div class="mg">' + src + '</div>' +
+      '<div class="mst">المهام الآلية في الخادم</div><div class="mg">' + jobs + '</div>' +
+      '<div class="mq"><div>زمن المهام الآلية اليوم<b>' + (q.usedMin || 0) + ' من ' + (q.limitMin || 90) + ' دقيقة</b><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div>قاعدة البيانات<b>' + (db.err ? 'خطأ' : (Math.round((db.ms || 0) / 100) / 10) + ' ث للقراءة') + '</b>' + (db.cellsPct !== undefined ? 'المستخدم ' + db.cellsPct + '٪ من حد الخلايا' : '') + '</div>' +
+      '<div>تشغيلات اليوم<b>' + (q.runs || 0) + '</b>' + (q.fails ? '<span style="color:var(--m-f)">منها ' + q.fails + ' فاشلة</span>' : 'بدون فشل') + '</div></div>' +
+      (rec ? '<details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px">سجل التشغيل (آخر ' + (m.recent || []).length + ')</summary><div class="tw"><table><thead><tr><th>الوقت</th><th>المهمة</th><th>النتيجة</th><th>المدة</th><th>ملاحظة</th></tr></thead><tbody>' + rec + '</tbody></table></div></details>' : '') +
+      '<p class="muted" style="font-size:11.5px;margin:10px 0 0">أي مصدر متوقف أو مهمة فاشلة تنضاف تلقائياً مهمة عاجلة لك في قسم المهام، مرة وحدة باليوم.</p>';
+  }).catch(function (e) { if ($('monc')) $('monc').innerHTML = '<div class="mh"><h2>مركز المراقبة</h2></div>' + empty('alert', 'تعذّر جلب حالة المراقبة', esc(e.message)); });
 }
 // ===== النظام: حالة التشغيل + الصلاحيات + النسخ الاحتياطي =====
 function hAge_(s) { if (!s) return 1e9; var p = String(s).replace(' ', 'T'); var d = new Date(p + ':00'); return isNaN(d) ? 1e9 : (Date.now() - d.getTime()) / 36e5; }
