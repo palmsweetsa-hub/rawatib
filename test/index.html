@@ -2018,11 +2018,22 @@ function crRender_() {
   var oq = $('oxq'); if (oq) oq.oninput = function () { S.oxq = oq.value.trim(); clearTimeout(S.oxT); S.oxT = setTimeout(function () { crRender_(); var x = $('oxq'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 350); };
 }
 // ===== بيانات أونكس اليومية (من نسخة القراءة الليلية، قراءة فقط): أعمار الديون، حسابات المناديب، ملخص أمس، ربحية المنتجات =====
+var OX_PLAT = ['كيتا', 'ننجا', 'نينجا', 'هنجر ستيشن', 'هنقرستيشن', 'هنجرستيشن'];
+function oxSplit_(d) {
+  if (!d || !Array.isArray(d.customers)) return null;
+  var o = {platforms: {count: 0, bal: 0, a90p: 0, names: []}, customers: {count: 0, bal: 0, a90p: 0}};
+  d.customers.forEach(function (c) {
+    var nm = String(c.name || '').replace(/\s+/g, ' ').trim(), pf = /^500/.test(String(c.no || '')) || OX_PLAT.some(function (x) { return nm.indexOf(x) >= 0; }), k = pf ? 'platforms' : 'customers';
+    o[k].count++; o[k].bal += Number(c.bal) || 0; o[k].a90p += Number(c.a90p) || 0; if (pf) o.platforms.names.push(String(c.no || '') + ' ' + nm);
+  });
+  ['platforms', 'customers'].forEach(function (k) { o[k].bal = Math.round(o[k].bal * 100) / 100; o[k].a90p = Math.round(o[k].a90p * 100) / 100; });
+  return o;
+}
 function oxGet_(force) {
   if (C.onyx && !force && S.oxAt && Date.now() - S.oxAt < 600000) return Promise.resolve(C.onyx);
   if (S.oxP) return S.oxP;   // طلب واحد بس حتى لو طلبته أكثر من بطاقة بنفس الوقت
   S.oxAt = Date.now();
-  return S.oxP = call('onyxBoard', S.t).then(function (d) { S.oxP = null; S.oxFail = 0; C.onyx = d; crOnOx_(); return d; }, function (e) { S.oxP = null; S.oxAt = 0; S.oxFail = Date.now(); crOnOx_(); throw e; });
+  return S.oxP = call('onyxBoard', S.t).then(function (d) { S.oxP = null; S.oxFail = 0; if (d && !d.none && !d.custSplit) d.custSplit = oxSplit_(d); C.onyx = d; crOnOx_(); return d; }, function (e) { S.oxP = null; S.oxAt = 0; S.oxFail = Date.now(); crOnOx_(); throw e; });
 }
 function oxOld_(d) { if (!d || !d.date) return true; var y = new Date(); y.setDate(y.getDate() - 1); return d.date < isoD_(y); }
 function oxNote_(d) {
