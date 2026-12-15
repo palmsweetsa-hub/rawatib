@@ -816,6 +816,12 @@ label{color:var(--ink1);font-weight:600;font-size:12.5px}
 .bptw{overflow-x:auto}.bptw td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.bptw .r{color:var(--r);font-weight:700}.bptw .g{color:var(--g)}.bptw tr.bplk:hover td{background:#FFFBF2}
 .bpsum{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}@media(min-width:700px){.bpsum{grid-template-columns:1fr 1fr}}.bpsum>div{border:1px solid var(--ln);border-radius:14px;padding:10px 12px}.bpsum b{display:block;margin-bottom:4px}.bpsum span{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}.bpsum i{font-style:normal;font-weight:700}.bpsum i.r{color:var(--r)}
 .bpcalc{background:#F6F7F9;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.9}
+
+/* أزرار الأقسام في الجوال تحت البطاقة الكحلية: كانت بلون البطاقة وتختفي على الخلفية الفاتحة */
+.ph.nb .phs.mo button{background:#fff;border:1px solid var(--ln);color:#454B59}.ph.nb .phs.mo button.on{background:var(--n);border-color:var(--n);color:#fff;font-weight:600}
+@media (max-width:640px){.bpg.bph{min-width:0;grid-template-columns:62px repeat(var(--n),minmax(0,1fr));gap:2px}.bpg.bph>b{font-size:9.5px}.bpg.bph i{height:20px;font-size:10px}.bpg.bph>span{font-size:10.5px}}
+.bpml{display:none}.bpgl{font-weight:800;font-size:13px;margin:6px 0 4px}
+@media (max-width:700px){.bptw{display:none}.bpml{display:block}}
 </style>
 
 <style id="nvgd">
@@ -3532,6 +3538,12 @@ function bpGrid_(m, lbl) {
     var M = {ok: ['bpg-ok', '✓'], d: ['bpg-bad', '!'], x: ['bpg-bad', '✗'], sh: ['bpg-bad', 'ناقص'], p: ['bpg-wait', '•'], n: ['bpg-none', ''], f: ['bpg-fut', '']}[s] || ['bpg-none', ''];
     return '<i class="' + M[0] + (s === 'sh' ? ' bpg-w' : '') + '" title="' + (kind === 'c' ? {ok: 'الإقفال وصل ومطابق', d: 'الإقفال فيه فرق', x: 'ما انرسل', p: 'بانتظار', f: ''}[s] || '' : {ok: 'الإيراد وصل', sh: 'وصل ناقص', p: 'بانتظار الاستلام', n: 'ما فيه إرسال', f: ''}[s] || '') + '">' + M[1] + '</i>';
   };
+  if (window.matchMedia && matchMedia('(max-width:640px)').matches && m.length > 16) {   // الجوال: الشهر نصين عشان كل الأيام تبان بدون سحب
+    var half = function (p) { return '<div class="bpg bph" style="--n:' + p.length + '"><span></span>' + p.map(function (x) { return '<b>' + x.d + '</b>'; }).join('') +
+      '<span>الإقفال</span>' + p.map(function (x) { return cell(x.c, 'c'); }).join('') +
+      '<span>الإيراد</span>' + p.map(function (x) { return cell(x.r, 'r'); }).join('') + '</div>'; };
+    return (lbl ? '<p class="bpgl">' + esc(lbl) + '</p>' : '') + half(m.slice(0, 16)) + half(m.slice(16));
+  }
   return '<div class="bpg" style="--n:' + m.length + '"><span></span>' + m.map(function (x) { return '<b>' + x.d + '</b>'; }).join('') +
     '<span>' + (lbl ? esc(lbl) + ' · ' : '') + 'الإقفال</span>' + m.map(function (x) { return cell(x.c, 'c'); }).join('') +
     '<span>' + (lbl ? esc(lbl) + ' · ' : '') + 'الإيراد</span>' + m.map(function (x) { return cell(x.r, 'r'); }).join('') + '</div>';
@@ -3737,10 +3749,12 @@ function clsRender_() {
   var stc = function (r) { if (r.rv === 'ok') return bpChip_('معتمد', 'bpok'); if (r.rv === 'ret') return bpChip_('مُعاد للفرع', 'bpbad'); if (r.fix && r.fix.state === 'wait') return bpChip_('طلب تصحيح', 'bpwait'); var x = BP_RES[r.state === 'match' ? 'match' : (r.state === 'diff' ? 'diff' : 'wait')]; return bpChip_(x[0] + (r.state === 'diff' && r.explain ? ' · وضّح' : ''), x[1]); };
   var nv = function (v) { return v === null || v === undefined ? '—' : n2(v); }, dv = function (v) { return v === null || v === undefined ? '—' : '<span class="' + (Math.abs(v) >= 0.5 ? 'r' : 'g') + '" dir="ltr">' + (v > 0 ? '+' : '') + n2(v) + '</span>'; };
   var tbl = '<div class="card"><h2>' + I('scale', 20) + 'الإقفالات · ' + esc(MON_L[Number(d.ym.slice(5, 7)) - 1]) + '</h2>' + (d.rows.length ? '<div class="bptw"><table><tr><th>اليوم</th><th>الفرع</th><th>الموظف</th><th>انرسل</th><th>الكاش المكتوب</th><th>الدرج المتوقع</th><th>فرق الدرج</th><th>مدى</th><th>شبكة الكاشير</th><th>فرق مدى</th><th>الحالة</th></tr>' +
-    d.rows.map(function (r) { return '<tr class="bplk" data-cl="' + r.id + '"><td>' + bpDayT_(r.day) + '</td><td><b>' + esc(r.brName) + '</b></td><td>' + esc(r.uName) + '</td><td>' + esc(String(r.at).slice(11)) + '</td><td class="n">' + n2(r.drawer) + '</td><td class="n">' + nv(r.expect) + '</td><td class="n">' + dv(r.dDrawer) + '</td><td class="n">' + n2(r.mada) + '</td><td class="n">' + nv(r.onyxNet) + '</td><td class="n">' + dv(r.dMada) + '</td><td>' + stc(r) + '</td></tr>'; }).join('') + '</table></div>' : empty('cash', 'ما فيه إقفالات هذا الشهر', 'تنزل هنا أول ما يرسل الفرع إقفاله من صفحة الفرع.')) + '</div>';
+    d.rows.map(function (r) { return '<tr class="bplk" data-cl="' + r.id + '"><td>' + bpDayT_(r.day) + '</td><td><b>' + esc(r.brName) + '</b></td><td>' + esc(r.uName) + '</td><td>' + esc(String(r.at).slice(11)) + '</td><td class="n">' + n2(r.drawer) + '</td><td class="n">' + nv(r.expect) + '</td><td class="n">' + dv(r.dDrawer) + '</td><td class="n">' + n2(r.mada) + '</td><td class="n">' + nv(r.onyxNet) + '</td><td class="n">' + dv(r.dMada) + '</td><td>' + stc(r) + '</td></tr>'; }).join('') + '</table></div>' +
+    '<div class="bpml">' + d.rows.map(function (r) { var df = (r.dDrawer || 0) !== 0 || (r.dMada || 0) !== 0; return '<div class="bpli bplk" data-cl="' + r.id + '"><span><b>' + esc(r.brName) + '</b> · ' + bpDayT_(r.day) + '<small>الكاش ' + n2(r.drawer) + (r.expect !== null ? ' · المتوقع ' + n2(r.expect) : '') + ' · مدى ' + n2(r.mada) + (df ? ' · الفرق ' + (r.dDrawer ? 'درج <bdi dir="ltr">' + n2(r.dDrawer) + '</bdi>' : '') + (r.dDrawer && r.dMada ? ' و' : '') + (r.dMada ? 'مدى <bdi dir="ltr">' + n2(r.dMada) + '</bdi>' : '') : '') + '</small></span>' + stc(r) + '</div>'; }).join('') + '</div>' : empty('cash', 'ما فيه إقفالات هذا الشهر', 'تنزل هنا أول ما يرسل الفرع إقفاله من صفحة الفرع.')) + '</div>';
   var reps = d.reports.length ? '<div class="card"><h2>' + I('wrench', 20) + 'بلاغات الفروع المفتوحة</h2>' + d.reports.map(function (r) { return '<div class="bpli bplk" data-rp="' + r.id + '"><span>' + esc(String(r.title).replace(/^بلاغ [^:]*: /, '')) + '<small>فرع ' + esc(r.brName) + ' · ' + esc(r.type) + ' · عند ' + esc(r.who) + ' · ' + esc(r.at) + '</small></span>' + (r.pri === 'urgent' ? bpChip_('عاجل', 'bpbad') : bpChip_(r.state === 'new' ? 'انفتح' : 'قيد التنفيذ', 'bpnv')) + '</div>'; }).join('') + '</div>' : '';
   var acts = '<input type="month" id="clsym" value="' + esc(d.ym) + '" style="width:auto;margin:0">';
   $('view').innerHTML = ph('إقفالات الفروع', 'آخر سحب لمبيعات الكاشير: ' + esc(d.onyxAt || 'ما وصل') + (d.onyxErr ? ' · ' + esc(d.onyxErr) : ''), acts) + kp + pend + tbl + grid + reps;
+  try { var on = document.querySelector('.phs.mo button.on'); if (on) on.scrollIntoView({inline: 'center', block: 'nearest'}); } catch (e) {}
   var ym = $('clsym'); if (ym) ym.onchange = function () { S.clsYm = ym.value; C.cls = null; vCls(); };
   $('view').onclick = function (e) {
     var b = e.target.closest('[data-cl],[data-rcv],[data-rcd],[data-img],[data-rp]'); if (!b) return;
