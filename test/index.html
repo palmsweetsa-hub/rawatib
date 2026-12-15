@@ -3582,7 +3582,7 @@ function bpRender_() {
       (td.explain ? '<p class="bpmu">توضيحك: ' + esc(td.explain) + '</p>' : '') +
       (td.fix && td.fix.state === 'wait' ? '<p class="bpmu">طلب تصحيحك ينتظر الاعتماد.</p>' : '') +
       (td.fix && td.fix.state === 'ok' ? '<p class="bpmu">انعتمد تصحيحك.</p>' : '') +
-      (td.fix && td.fix.state === 'no' ? '<p class="bpmu">انرفض طلب التصحيح.</p>' : '') +
+      (td.fix && td.fix.state === 'no' ? '<p class="bpmu">انرفض طلب التصحيح' + (td.fix.note ? ': ' + esc(td.fix.note) : '.') + '</p>' : '') +
       (td.res === 'diff' && td.explain && td.rv !== 'ok' && !(td.fix && td.fix.state === 'wait') ? '<button type="button" class="btn bpln" data-bpfix="' + td.id + '">غلطت في الرقم</button>' : '') +
       (td.rv === 'ok' ? '<p class="bpmu">اعتمده المحاسب.</p>' : '')
       : '<p>آخر موعد ' + esc(d.form.deadline) + ' الليل. اكتب اللي عديته بيدك، والنظام يطابقه مع مبيعات الكاشير بالليل.</p><button type="button" class="btn" id="bpgo">' + I('cash', 18) + 'ابدأ الإقفال</button>') + '</div>';
@@ -3794,7 +3794,7 @@ function clsDetail_(id) {
     (r.supply && r.supply.length ? '<p><b>طلبات توريد:</b> ' + r.supply.map(function (x) { return esc(x.item) + ' × ' + esc(x.qty) + (x.sup ? ' · ' + esc(x.sup) : ''); }).join('، ') + '</p>' : '') +
     (r.complaints ? '<p><b>شكاوى العملاء:</b> ' + esc(r.complaints) + '</p>' : '') + (r.notes ? '<p><b>ملاحظات:</b> ' + esc(r.notes) + '</p>' : '') +
     (r.fix && r.fix.state === 'wait' ? '<div class="card bpal" style="margin:10px 0"><b>طلب تصحيح</b><p>' + (r.fix.field === 'drawer' ? 'الكاش في الدرج' : 'مجموع مدى') + ': من ' + n2(r[r.fix.field]) + ' إلى ' + n2(r.fix.value) + ' · ' + esc(r.fix.reason) + '</p><div class="bprow"><button type="button" class="btn" data-fx="1">اعتمد التصحيح</button><button type="button" class="btn bpln" data-fx="0">ارفضه</button></div></div>' : '') +
-    '<label>ملاحظة · ' + (r.state === 'diff' ? 'لازمة للاعتماد مع فرق، وتطلع للموظف إذا رجّعته' : 'تطلع للموظف إذا رجّعته') + '</label><textarea id="bpcn" maxlength="400">' + esc(r.rvNote || '') + '</textarea><div class="msg" id="bpcm"></div>' +
+    '<label>ملاحظة · ' + (r.state === 'diff' ? 'لازمة للاعتماد مع فرق، وتطلع للموظف إذا رجّعته' : 'تطلع للموظف إذا رجّعته') + '</label><textarea id="bpcn" maxlength="400"></textarea>' + (r.rvNote ? '<p class="bpmu">الملاحظة السابقة: ' + esc(r.rvNote) + '</p>' : '') + '<div class="msg" id="bpcm"></div>' +
     '<div class="bprow"><button type="button" class="btn" style="background:var(--g)" data-rv="ok">' + I('check', 18, 2.6) + 'اعتمد</button><button type="button" class="btn" style="background:var(--r2);color:var(--r)" data-rv="ret">رجّع للفرع</button></div>' +
     '<details style="margin-top:12px"><summary class="bpmu">السجل</summary>' + (r.hist || []).map(function (x) { return '<p class="bpmu">' + esc(x.at) + ' · ' + esc(x.by) + ' · ' + esc(x.k) + (x.note || x.text || x.reason ? ': ' + esc(x.note || x.text || x.reason) : '') + (x.old !== undefined ? ' (كان ' + n2(x.old) + ')' : '') + '</p>'; }).join('') + '</details>';
   var md = modal(h);
