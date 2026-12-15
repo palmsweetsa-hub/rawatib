@@ -836,6 +836,13 @@ label{color:var(--ink1);font-weight:600;font-size:12.5px}
 .bpth img{display:block;width:100%;height:150px;object-fit:cover;object-position:top;cursor:zoom-in}
 .bpth figcaption{font-size:12.5px;font-weight:600;padding:6px 10px;text-align:center}
 .bpth .bpmiss{height:150px;display:grid;place-items:center;color:var(--r,#B42318);background:#FDF1F0;font-weight:700}
+.bpth figure.ok{border-color:#9FCDB3;background:#F3FAF6}
+.bpvbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 16px);margin:0 8px 6px;min-height:40px;border-radius:10px;border:1px solid var(--n,#14233A);background:#fff;color:var(--n,#14233A);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.bpseen{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:700;padding:0 8px 8px;color:var(--mu,#6B7280)}
+.bpth figure.ok .bpseen{color:var(--g,#2F6F4F)}
+.bppl.off{opacity:.45}
+.bpvw b{display:block;font-size:17px;margin:0 0 2px}
+.bpvw img{display:block;width:100%;border-radius:12px;border:1px solid var(--ln,#E3E6EC);margin:8px 0 12px;touch-action:pinch-zoom}
 </style>
 
 <style id="nvgd">
@@ -3635,6 +3642,7 @@ function bpFixM_(id) {
   md.querySelectorAll('[data-f]').forEach(function (x) { x.onclick = function () { f = x.dataset.f; md.querySelectorAll('[data-f]').forEach(function (y) { y.classList.toggle('on', y === x); }); }; });
   md.querySelector('#bpfs').onclick = function () { var b = this; busy(b, true); call('bpFix', S.t, id, f, bpNum_($('bpfv').value), $('bpfr').value).then(function () { md.remove(); toast('انرسل طلب التصحيح'); bpReload_(); }, function (e) { busy(b, false); msg('bpfm', e.message); }); };
 }
+function bpSeenAll_(w) { var s = w.seen || {}; return !!(w.phRep && w.phMada && s.phRep && s.phMada); }
 var BP_PDFJ = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', BP_PDFW = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 function bpIsPdf_(f) { return !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')); }
 // ملف PDF (تقرير الإقفال أو إيصال الإيداع): أول 3 صفحات تنرسم صورة وحدة، وبعدها تمشي مثل أي صورة
@@ -3703,10 +3711,10 @@ function bpWiz_() {
       var okRow = function (t, ok, warn) { return '<div class="bpli"><span>' + t + '</span>' + (ok ? bpChip_('تم', 'bpok') : bpChip_(warn || 'ناقص', 'bpbad')) + '</div>'; };
       var nNo = d.form.checks.filter(function (c) { var v = w.checks[c[0]]; return v && !v.ok; }).length;
       h += '<div class="card" style="margin:0 0 12px">' + okRow('إقفال يوم ' + bpDayT_(d.day) + ' · فرع ' + esc(d.brName), true) + okRow('الكاش في الدرج: ' + (w.drawer ? n2(bpNum_(w.drawer)) : '—'), !!w.drawer) + okRow('مجموع مدى: ' + (w.mada ? n2(bpNum_(w.mada)) : '—'), w.mada !== '') +
-        '</div><div class="bpth">' + [['phRep', 'تقرير الإقفال'], ['phMada', 'موازنة مدى']].map(function (p) { return '<figure>' + (w[p[0]] ? '<img src="' + w[p[0]] + '" alt="' + p[1] + '" data-zoom="' + p[0] + '">' : '<div class="bpmiss">ناقص</div>') + '<figcaption>' + p[1] + '</figcaption></figure>'; }).join('') + '</div><button type="button" class="bplnk" id="bw_chg">غيّر الصور أو الملفات</button><div class="card" style="margin:0 0 12px">' + okRow('تشيك التشغيل' + (nNo ? ' · ' + nNo + ' بند ما تم مع السبب' : ''), ckOk()) +
+        '</div><div class="bpth">' + [['phRep', 'تقرير الإقفال'], ['phMada', 'موازنة مدى']].map(function (p) { var sn = (w.seen || {})[p[0]]; return '<figure class="' + (sn ? 'ok' : '') + '">' + (w[p[0]] ? '<img src="' + w[p[0]] + '" alt="' + p[1] + '" data-zoom="' + p[0] + '">' : '<div class="bpmiss">ناقص</div>') + '<figcaption>' + p[1] + '</figcaption>' + (w[p[0]] ? '<button type="button" class="bpvbtn" data-zoom="' + p[0] + '">' + I('eye', 16) + 'عرض المرفق</button>' : '') + '<span class="bpseen">' + (sn ? I('check', 15, 2.6) + 'تم التأكد' : 'ما انفتح بعد') + '</span></figure>'; }).join('') + '</div><button type="button" class="bplnk" id="bw_chg">غيّر الصور أو الملفات</button><div class="card" style="margin:0 0 12px">' + okRow('تشيك التشغيل' + (nNo ? ' · ' + nNo + ' بند ما تم مع السبب' : ''), ckOk()) +
         (function () { var info = function (t) { return '<div class="bpli"><span>' + t + '</span></div>'; }, rn = w.ret ? w.returns.filter(function (r) { return r.item; }).length : 0, sn = w.supply.filter(function (r) { return r.item; }).length;
           return info('الرجيع: ' + (!w.ret ? 'ما فيه' : (w.retOx === 'yes' ? n2(bpNum_(w.retQty)) + ' · مرفوع في أونكس' : 'ما انرفع في أونكس'))) + (bpNum_(w.exp) > 0 ? info('المصروف: ' + n2(bpNum_(w.exp)) + ' · ' + esc(w.expNote)) : '') + (w.complaints ? info('فيه ملاحظات عملاء') : ''); })() + '</div>' +
-        '<label class="bppl"><input type="checkbox" id="bw_pl"' + (w.pledge ? ' checked' : '') + '><span>أتعهد إن البيانات صحيحة، وإن الكاش المكتوب هو الموجود فعلياً في الدرج، وأتحمّل المسؤولية عن أي نقص أو خطأ.</span></label>' +
+        (bpSeenAll_(w) ? '' : '<div class="bpnote">' + I('lock', 16) + 'افتح «عرض المرفق» لتقرير الإقفال وموازنة مدى، وتأكد من التاريخ والمجاميع، وبعدها تقدر تتعهد.</div>') + '<label class="bppl' + (bpSeenAll_(w) ? '' : ' off') + '"><input type="checkbox" id="bw_pl"' + (w.pledge && bpSeenAll_(w) ? ' checked' : '') + (bpSeenAll_(w) ? '' : ' disabled') + '><span>أتعهد إن البيانات صحيحة، وإن الكاش المكتوب هو الموجود فعلياً في الدرج، وأتحمّل المسؤولية عن أي نقص أو خطأ.</span></label>' +
         '<p class="bpmu">بعد الإرسال ما تقدر تعدّل الأرقام. إذا غلطت ترفع «طلب تصحيح».</p>';
     }
     h += '<div class="msg" id="bpwm"></div><div class="bprow">' + (s > 1 ? '<button type="button" class="btn bpln" id="bwb">رجوع</button>' : '') + (s < 4 ? '<button type="button" class="btn" id="bwn">التالي</button>' : '<button type="button" class="btn bpgd" id="bws">' + I('send', 18) + 'أرسل الإقفال</button>') + '</div>';
@@ -3737,13 +3745,18 @@ function bpWiz_() {
     md.querySelectorAll('[data-rt]').forEach(function (b) { b.onclick = function () { grab(); w.ret = b.dataset.rt === '1'; draw(); }; });
     md.querySelectorAll('[data-rox]').forEach(function (b) { b.onclick = function () { grab(); w.retOx = b.dataset.rox; draw(); }; });
     md.querySelectorAll('[data-ck]').forEach(function (b) { b.onclick = function () { grab(); var k = b.dataset.ck, v = w.checks[k] || {}; if (b.dataset.v === '1') w.checks[k] = {ok: true, no: false, note: ''}; else w.checks[k] = {ok: false, no: true, note: v.note || ''}; draw(); }; });
-    md.querySelectorAll('[data-ph]').forEach(function (inp) { inp.onchange = function () { grab(); bpPhoto_(inp, function (u) { w[inp.dataset.ph] = u; save(); draw(); }); }; });
-    md.querySelectorAll('[data-zoom]').forEach(function (im) { im.onclick = function () { modal('<img src="' + w[im.dataset.zoom] + '" alt="" style="width:100%;border-radius:14px">'); }; });   // يكبّر المرفق قبل الإرسال
+    md.querySelectorAll('[data-ph]').forEach(function (inp) { inp.onchange = function () { grab(); bpPhoto_(inp, function (u) { w[inp.dataset.ph] = u; w.seen = w.seen || {}; w.seen[inp.dataset.ph] = false; save(); draw(); }); }; });
+    md.querySelectorAll('[data-zoom]').forEach(function (im) { im.onclick = function () {   // عرض المرفق كامل، والموظف يأكد إنه شافه
+      var k = im.dataset.zoom, nm = k === 'phRep' ? 'تقرير الإقفال' : 'موازنة مدى', vw = modal('<div class="bpvw"><b>' + nm + ' · ' + bpDayT_(d.day) + '</b><p class="bpmu">تأكد إن التاريخ والمجاميع صحيحة. تقدر تكبّر الصورة بأصابعك.</p><img src="' + w[k] + '" alt="' + nm + '"><div class="bprow"><button type="button" class="btn bpln" id="bpvx">رجوع</button><button type="button" class="btn" style="background:var(--g)" id="bpvok">' + I('check', 18, 2.6) + 'تم التأكد</button></div></div>', true);
+      vw.querySelector('#bpvx').onclick = function () { vw.remove(); };
+      vw.querySelector('#bpvok').onclick = function () { w.seen = w.seen || {}; w.seen[k] = true; save(); vw.remove(); draw(); };
+    }; });
     var chg = md.querySelector('#bw_chg'); if (chg) chg.onclick = function () { w.step = 3; save(); draw(); };
     var pl = md.querySelector('#bw_pl'); if (pl) pl.onchange = function () { w.pledge = pl.checked; save(); };
     var bk = md.querySelector('#bwb'); if (bk) bk.onclick = function () { grab(); w.step--; draw(); };
     var nx = md.querySelector('#bwn'); if (nx) nx.onclick = function () { grab(); var er = check(); if (er) { msg('bpwm', er); return; } w.step++; save(); draw(); md.querySelector('.card').scrollTop = 0; };
     var sb = md.querySelector('#bws'); if (sb) sb.onclick = function () {
+      if (!bpSeenAll_(w)) { msg('bpwm', 'افتح المرفقين وأكّد عليهم قبل الإرسال'); return; }
       if (!w.pledge) { msg('bpwm', 'علّم على التعهد أول'); return; }
       busy(sb, true);
       var ck = {}; d.form.checks.forEach(function (c) { var v = w.checks[c[0]] || {}; ck[c[0]] = {ok: !!v.ok, note: v.note || ''}; });
