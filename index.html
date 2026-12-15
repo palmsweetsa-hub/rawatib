@@ -1080,11 +1080,35 @@ if (IS_TEST) ['click', 'auxclick'].forEach(function (ev) {
     if (a.dataset.off || SEND_RE.test(a.getAttribute('href') || '')) { e.preventDefault(); e.stopPropagation(); toast('معطّل في التجربة — ما ينرسل شي من هنا'); }
   }, true);
 });
+// تسريع (١٥ ديسمبر): طلبات القراءة اللي تطلع بنفس اللحظة تنجمع في دفعات صغيرة (لين 4) بدل ما تروح 31 طلب يزاحمون بعض في خادم قوقل.
+// الكتابة ما تدخل الدفعة أبداً، ولو الخادم ما يعرف الدفعات ترجع الطلبات عادي واحد واحد
+var BATCH_OK = ['boot', 'dash', 'empList', 'requests', 'leaves', 'vouchers', 'payroll', 'morningBoard', 'collBoard', 'creditBoard', 'officesBoard',
+  'decState', 'decActs', 'boxState', 'sallaBoard', 'branchesBoard', 'tasksBoard', 'onyxBoard', 'oxpBoard', 'monitorBoard', 'healthBoard', 'dvData',
+  'bpHome', 'bpBoard', 'empBranches', 'getPerms', 'getSettings', 'lastRecon', 'usersList', 'empDetail', 'remainInfo', 'morningSettings'], BQ_ = [], BT_ = 0;
+function post_(body) {
+  return fetch(API_URL, {method: 'POST', credentials: 'omit', redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)})
+    .then(function (r) { return r.json(); }, function () { throw new Error('ما فيه اتصال بالإنترنت — حاول مرة ثانية'); });
+}
+function send_(fn, args) {
+  if (BATCH_OK.indexOf(fn) < 0 || S.nobatch) return post_({fn: fn, args: args});
+  return new Promise(function (res, rej) { BQ_.push({fn: fn, args: args, res: res, rej: rej}); if (!BT_) BT_ = setTimeout(bFlush_, 20); });
+}
+function bFlush_() {
+  var q = BQ_; BQ_ = []; BT_ = 0;
+  var one = function (x) { post_({fn: x.fn, args: x.args}).then(x.res, x.rej); };
+  for (var i = 0; i < q.length; i += 4) (function (g) {
+    if (g.length === 1 || g.some(function (x) { return x.args[0] !== g[0].args[0]; })) { g.forEach(one); return; }
+    post_({fn: 'batch', u: API_URL, args: [g[0].args[0], g.map(function (x) { return {fn: x.fn, args: x.args}; })]}).then(function (d) {
+      if (d && Array.isArray(d.ok) && d.ok.length === g.length) { g.forEach(function (x, j) { var r = d.ok[j]; if (r && r.err === 'ما ينفع ضمن دفعة') one(x); else x.res(r || {}); }); return; }
+      if (d && d.err && d.err.indexOf('انتهت الجلسة') >= 0) { g.forEach(function (x) { x.res(d); }); return; }
+      S.nobatch = 1; g.forEach(one);   // خادم قديم بدون دفعات
+    }, function (e) { g.forEach(function (x) { x.rej(e); }); });
+  })(q.slice(i, i + 4));
+}
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1), ep = EP, tk = args[0];
   if (fn !== 'login' && (typeof tk !== 'string' || !tk)) return new Promise(function () {});   // مؤقت باقي من جلسة سابقة: ما ينرسل شي وما يرجع شي
-  return fetch(API_URL, {method: 'POST', credentials: 'omit', redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn: fn, args: args})})
-    .then(function (r) { return r.json(); }, function () { throw new Error('ما فيه اتصال بالإنترنت — حاول مرة ثانية'); })
+  return send_(fn, args)
     .then(function (d) {
       if (ep !== EP) return new Promise(function () {});   // رد لجلسة سابقة: ينهمل وما يوصل لأي شاشة ولا كاش
       if (d.err === undefined) S.seen = Date.now();
