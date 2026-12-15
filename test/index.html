@@ -1122,6 +1122,7 @@ function defMonth() { var cur = S.me.today.slice(0, 7), opts = S.months.map(func
 function prefetch() {
   if (!S.t || !S.me) return;
   if (S.me.role === 'store') { warm('vl', 'vouchers', [S.t, false]); return; }
+  if (S.me.role === 'branch') return;   // موظف الفرع: صفحته وتجيب بياناتها بنفسها
   warm('dash', 'dash', [S.t]); warm('emps', 'empList', [S.t]); warm('req', 'requests', [S.t]); warm('leave', 'leaves', [S.t]); warm('vl', 'vouchers', [S.t, false]); warm('pay:' + defMonth(), 'payroll', [S.t, defMonth()]);
 }
 function save(t) { try { if (t) localStorage.setItem('tok_test', t); else localStorage.removeItem('tok_test'); } catch (e) {} }
@@ -3576,7 +3577,7 @@ function bpRender_() {
       (o.fix && o.fix.state === 'wait' ? '<p class="bpmu">طلب تصحيحك ينتظر الاعتماد.</p>' : '') + '</div>';
   });
   // إقفال اليوم
-  h += '<div class="card bpcard' + (td ? '' : ' bpgold') + '"><div class="bphd">' + I('cash', 20) + '<b>إقفال اليوم · ' + bpDayT_(d.day) + '</b>' + (td ? bpChip_(rs[0], rs[1]) : bpChip_('ما انرسل', 'bpwait')) + '</div>' +
+  h += '<div class="card bpcard' + (td ? '' : ' bpgold') + '"><div class="bphd">' + I('cash', 20) + '<b>إقفال اليوم · ' + bpDayT_(d.day) + '</b>' + (td ? (td.rv === 'ret' ? bpChip_('مُعاد لك', 'bpbad') : bpChip_(rs[0], rs[1])) : bpChip_('ما انرسل', 'bpwait')) + '</div>' +
     (td ? '<p>انرسل ' + esc(String(td.at).slice(11)) + ' · الكاش ' + n2(td.drawer) + ' · مدى ' + n2(td.mada) + '</p>' + (td.res === 'wait' ? '<p class="bpmu">المطابقة مع مبيعات الكاشير تطلع بعد سحب الليل، وتشوفها هنا.</p>' : '') +
       (td.res === 'diff' ? '<p>' + td.items.map(function (it) { return 'يوجد ' + it.dir + ' ' + n2(it.amt) + ' في ' + it.t; }).join(' · ') + '</p>' : '') +
       (td.explain ? '<p class="bpmu">توضيحك: ' + esc(td.explain) + '</p>' : '') +
@@ -3610,7 +3611,7 @@ function bpBind_() {
     if (b.dataset.bpbr) { S.bpBr = b.dataset.bpbr; C.bp = null; go('br'); return; }
     if (b.dataset.bpexp) { var tx = $('bpx_' + b.dataset.bpexp).value.trim(); if (!tx) { toast('اكتب التوضيح'); return; } busy(b, true); call('bpExplain', S.t, b.dataset.bpexp, tx).then(function () { toast('انرسل التوضيح'); bpReload_(); }, function (er) { busy(b, false); toast(er.message); }); return; }
     if (b.dataset.bpfix) { bpFixM_(b.dataset.bpfix); return; }
-    if (b.dataset.bptask || b.dataset.bpgo) { go('tasks'); return; }
+    if (b.dataset.bptask || b.dataset.bpgo) { var tid = b.dataset.bptask; go('tasks'); if (tid) { var n = 0; (function w() { if (S.tk && typeof tkFind_ === 'function' && tkFind_(tid)) tkOpen_(tid); else if (n++ < 60) setTimeout(w, 250); })(); } return; }
     if (b.dataset.bprep) { bpRepView_(b.dataset.bprep); return; }
     if (b.id === 'bpgo') bpWiz_();
     if (b.id === 'bprev') bpRevM_();
