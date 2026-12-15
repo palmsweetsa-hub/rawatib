@@ -822,6 +822,11 @@ label{color:var(--ink1);font-weight:600;font-size:12.5px}
 @media (max-width:640px){.bpg.bph{min-width:0;grid-template-columns:62px repeat(var(--n),minmax(0,1fr));gap:2px}.bpg.bph>b{font-size:9.5px}.bpg.bph i{height:20px;font-size:10px}.bpg.bph>span{font-size:10.5px}}
 .bpml{display:none}.bpgl{font-weight:800;font-size:13px;margin:6px 0 4px}
 @media (max-width:700px){.bptw{display:none}.bpml{display:block}}
+.bpgal{display:block;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--n);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.bpgal.out{text-align:center;margin:8px 0 2px}
+.bpshot.bpsm{flex-wrap:wrap}.bpshot.bpsm .bpgal{flex-basis:100%;width:100%;text-align:center;margin-top:2px}
+.bpshot .bpgal{position:relative;z-index:2;background:rgba(255,255,255,.92);border-radius:8px;padding:2px 8px;margin-top:4px}
+.bpshot.done .bpgal{position:absolute;bottom:6px;left:6px;margin:0;font-size:11.5px}
+.bpph .bpshot{min-height:178px;padding-top:30px}.bpshot.done .bpgal{font-size:11px;padding:2px 7px}
 </style>
 
 <style id="nvgd">
@@ -3791,6 +3796,28 @@ function clsDetail_(id) {
   md.querySelectorAll('[data-rv]').forEach(function (b) { b.onclick = function () { busy(b, true); call('bpReview', S.t, r.id, b.dataset.rv, $('bpcn').value).then(function () { md.remove(); toast(b.dataset.rv === 'ok' ? 'انعتمد' : 'انرجع للفرع'); clsReload_(); }, function (e) { busy(b, false); msg('bpcm', e.message); }); }; });
   md.querySelectorAll('[data-fx]').forEach(function (b) { b.onclick = function () { busy(b, true); call('bpFixDecide', S.t, r.id, b.dataset.fx === '1', $('bpcn').value).then(function () { md.remove(); toast('تم'); clsReload_(); }, function (e) { busy(b, false); msg('bpcm', e.message); }); }; });
 }
+
+// ===== الصور: الكاميرا أو صور الجوال =====
+// خانات الصور تفتح الكاميرا مباشرة في الجوال، فنضيف تحت كل وحدة «أو من صور الجوال» عشان يقدر يرفع صورة موجودة
+(function () {
+  function addGal_(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('label input[type=file][capture]').forEach(function (inp) {
+      var lb = inp.closest('label'), out = lb.classList.contains('btn');
+      if (out ? (lb.nextElementSibling && lb.nextElementSibling.classList.contains('bpgal')) : lb.querySelector('.bpgal')) return;
+      var s = document.createElement('span'); s.className = 'bpgal' + (out ? ' out' : ''); s.textContent = out ? 'أو اختر من صور الجوال' : 'أو من صور الجوال';
+      s.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var t = document.createElement('input'); t.type = 'file'; t.accept = 'image/*';
+        t.onchange = function () { if (!t.files || !t.files.length) return; try { inp.files = t.files; } catch (x) {} inp.dispatchEvent(new Event('change', {bubbles: true})); };
+        t.click();
+      });
+      if (out) lb.insertAdjacentElement('afterend', s); else lb.appendChild(s);
+    });
+  }
+  function go_() { addGal_(document.body); new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) addGal_(n.parentNode || n); }); }); }).observe(document.body, {childList: true, subtree: true}); }
+  if (document.body) go_(); else document.addEventListener('DOMContentLoaded', go_);
+})();
 
 function vBranches() {
   var tab = S.tab, had = !!C.branches; tgLoad_();
