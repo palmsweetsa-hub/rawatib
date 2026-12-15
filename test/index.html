@@ -1083,7 +1083,7 @@ if (IS_TEST) ['click', 'auxclick'].forEach(function (ev) {
     if (a.dataset.off || SEND_RE.test(a.getAttribute('href') || '')) { e.preventDefault(); e.stopPropagation(); toast('معطّل في التجربة — ما ينرسل شي من هنا'); }
   }, true);
 });
-// تسريع (١٥ ديسمبر): طلبات القراءة اللي تطلع بنفس اللحظة تنجمع في دفعة وحدة (لين 6) بدل ما تروح 31 طلب يزاحمون بعض في خادم قوقل.
+// تسريع (١٥ ديسمبر): طلبات القراءة اللي تطلع بنفس اللحظة تنجمع في دفعات صغيرة (لين 4) بدل ما تروح 31 طلب يزاحمون بعض في خادم قوقل.
 // الكتابة ما تدخل الدفعة أبداً، ولو الخادم ما يعرف الدفعات ترجع الطلبات عادي واحد واحد
 var BATCH_OK = ['boot', 'dash', 'empList', 'requests', 'leaves', 'vouchers', 'payroll', 'morningBoard', 'collBoard', 'creditBoard', 'officesBoard',
   'decState', 'decActs', 'boxState', 'sallaBoard', 'branchesBoard', 'tasksBoard', 'onyxBoard', 'oxpBoard', 'monitorBoard', 'healthBoard', 'dvData',
@@ -1099,14 +1099,14 @@ function send_(fn, args) {
 function bFlush_() {
   var q = BQ_; BQ_ = []; BT_ = 0;
   var one = function (x) { post_({fn: x.fn, args: x.args}).then(x.res, x.rej); };
-  for (var i = 0; i < q.length; i += 6) (function (g) {
+  for (var i = 0; i < q.length; i += 4) (function (g) {
     if (g.length === 1 || g.some(function (x) { return x.args[0] !== g[0].args[0]; })) { g.forEach(one); return; }
     post_({fn: 'batch', args: [g[0].args[0], g.map(function (x) { return {fn: x.fn, args: x.args}; })]}).then(function (d) {
       if (d && Array.isArray(d.ok) && d.ok.length === g.length) { g.forEach(function (x, j) { var r = d.ok[j]; if (r && r.err === 'ما ينفع ضمن دفعة') one(x); else x.res(r || {}); }); return; }
       if (d && d.err && d.err.indexOf('انتهت الجلسة') >= 0) { g.forEach(function (x) { x.res(d); }); return; }
       S.nobatch = 1; g.forEach(one);   // خادم قديم بدون دفعات
     }, function (e) { g.forEach(function (x) { x.rej(e); }); });
-  })(q.slice(i, i + 6));
+  })(q.slice(i, i + 4));
 }
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1), ep = EP, tk = args[0];
