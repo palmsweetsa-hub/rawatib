@@ -1101,7 +1101,7 @@ function bFlush_() {
   var one = function (x) { post_({fn: x.fn, args: x.args}).then(x.res, x.rej); };
   for (var i = 0; i < q.length; i += 4) (function (g) {
     if (g.length === 1 || g.some(function (x) { return x.args[0] !== g[0].args[0]; })) { g.forEach(one); return; }
-    post_({fn: 'batch', args: [g[0].args[0], g.map(function (x) { return {fn: x.fn, args: x.args}; })]}).then(function (d) {
+    post_({fn: 'batch', u: API_URL, args: [g[0].args[0], g.map(function (x) { return {fn: x.fn, args: x.args}; })]}).then(function (d) {
       if (d && Array.isArray(d.ok) && d.ok.length === g.length) { g.forEach(function (x, j) { var r = d.ok[j]; if (r && r.err === 'ما ينفع ضمن دفعة') one(x); else x.res(r || {}); }); return; }
       if (d && d.err && d.err.indexOf('انتهت الجلسة') >= 0) { g.forEach(function (x) { x.res(d); }); return; }
       S.nobatch = 1; g.forEach(one);   // خادم قديم بدون دفعات
