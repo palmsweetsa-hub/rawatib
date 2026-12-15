@@ -1272,6 +1272,7 @@ function greet() { var h = new Date().getHours(); return h < 12 ? 'صباح ال
 
 // ===== الدخول =====
 function showLogin(err) {
+  try { if (!S.warm) { S.warm = 1; fetch(API_URL, {method: 'POST', credentials: 'omit', redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn: 'ping', args: ['-']})}).catch(function () {}); } } catch (e) {}   // يصحّي الخادم وهو يكتب رقمه، فالدخول يصير أسرع
   document.body.classList.remove('in');
   $('app').innerHTML = '<div class="login"><div class="lg-top"><img src="logo-w.png" alt=""><b>شواطئ النخيل</b><small>النظام الموحد</small></div>' +
     '<div class="card"><label for="lu" style="margin-top:0">رقم المستخدم</label><input id="lu" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="next">' +
@@ -3561,11 +3562,13 @@ function bpLegend_() { return '<div class="bpleg"><span><i class="bpg-ok">✓</i
 
 // ===== صفحة الفرع =====
 function vBr() {
+  if (!C.bp) { try { var cc = JSON.parse(localStorage.getItem('bpc') || 'null'); if (cc && S.me && cc.u === S.me.u && Date.now() - cc.at < 2 * 3600 * 1000 && (!S.bpBr || cc.d.br === S.bpBr)) C.bp = cc.d; } catch (e) {} }   // آخر نسخة من صفحة الفرع على الجوال: تطلع فوراً وتتحدّث من الخادم
   var tab = S.tab, had = !!(C.bp && (!S.bpBr || C.bp.br === S.bpBr));
   if (had) bpRender_();
-  call('bpHome', S.t, S.bpBr || '').then(function (d) { C.bp = d; S.bpBr = d.br; if (S.tab === tab) bpRender_(); }, function (e) { if (had) toast('ما قدرت أحدّث — ' + e.message); else fail(e); });
+  call('bpHome', S.t, S.bpBr || '').then(function (d) { C.bp = d; S.bpBr = d.br; bpKeep_(d); if (S.tab === tab) bpRender_(); }, function (e) { if (had) toast('ما قدرت أحدّث — ' + e.message); else fail(e); });
 }
-function bpReload_() { call('bpHome', S.t, S.bpBr || '').then(function (d) { C.bp = d; if (S.tab === 'br') bpRender_(); }, function (e) { toast(e.message); }); }
+function bpKeep_(d) { try { if (S.me) localStorage.setItem('bpc', JSON.stringify({u: S.me.u, at: Date.now(), d: d})); } catch (e) {} }
+function bpReload_() { call('bpHome', S.t, S.bpBr || '').then(function (d) { C.bp = d; bpKeep_(d); if (S.tab === 'br') bpRender_(); }, function (e) { toast(e.message); }); }
 function bpRender_() {
   var d = C.bp; if (!d) return;
   var td = d.today, rs = td ? BP_RES[td.res] : null, h = '';
