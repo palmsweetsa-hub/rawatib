@@ -3560,7 +3560,13 @@ function bpRender_() {
   // إقفال اليوم
   h += '<div class="card bpcard' + (td ? '' : ' bpgold') + '"><div class="bphd">' + I('cash', 20) + '<b>إقفال اليوم · ' + bpDayT_(d.day) + '</b>' + (td ? bpChip_(rs[0], rs[1]) : bpChip_('ما انرسل', 'bpwait')) + '</div>' +
     (td ? '<p>انرسل ' + esc(String(td.at).slice(11)) + ' · الكاش ' + n2(td.drawer) + ' · مدى ' + n2(td.mada) + '</p>' + (td.res === 'wait' ? '<p class="bpmu">المطابقة مع مبيعات الكاشير تطلع بعد سحب الليل، وتشوفها هنا.</p>' : '') +
-      (td.res === 'diff' ? '<p>' + td.items.map(function (it) { return 'يوجد ' + it.dir + ' ' + n2(it.amt) + ' في ' + it.t; }).join(' · ') + '</p>' : '')
+      (td.res === 'diff' ? '<p>' + td.items.map(function (it) { return 'يوجد ' + it.dir + ' ' + n2(it.amt) + ' في ' + it.t; }).join(' · ') + '</p>' : '') +
+      (td.explain ? '<p class="bpmu">توضيحك: ' + esc(td.explain) + '</p>' : '') +
+      (td.fix && td.fix.state === 'wait' ? '<p class="bpmu">طلب تصحيحك ينتظر الاعتماد.</p>' : '') +
+      (td.fix && td.fix.state === 'ok' ? '<p class="bpmu">انعتمد تصحيحك.</p>' : '') +
+      (td.fix && td.fix.state === 'no' ? '<p class="bpmu">انرفض طلب التصحيح.</p>' : '') +
+      (td.res === 'diff' && td.explain && td.rv !== 'ok' && !(td.fix && td.fix.state === 'wait') ? '<button type="button" class="btn bpln" data-bpfix="' + td.id + '">غلطت في الرقم</button>' : '') +
+      (td.rv === 'ok' ? '<p class="bpmu">اعتمده المحاسب.</p>' : '')
       : '<p>آخر موعد ' + esc(d.form.deadline) + ' الليل. اكتب اللي عديته بيدك، والنظام يطابقه مع مبيعات الكاشير بالليل.</p><button type="button" class="btn" id="bpgo">' + I('cash', 18) + 'ابدأ الإقفال</button>') + '</div>';
   // الإيراد
   h += '<div class="card bpcard"><div class="bphd">' + I('wallet', 20) + '<b>إرسال الإيراد للمصنع</b></div>' +
