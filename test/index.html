@@ -830,6 +830,12 @@ label{color:var(--ink1);font-weight:600;font-size:12.5px}
 /* بلاغات الفروع المفتوحة فوق مهام المالك */
 .bprpo{border-color:#F1C9C4;background:#FFF8F6}
 .bprpo .tkc{margin-top:10px}
+/* مرفقات الإقفال في خطوة المراجعة */
+.bpth{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+.bpth figure{margin:0;border:1px solid var(--ln,#E3E6EC);border-radius:14px;overflow:hidden;background:#fff}
+.bpth img{display:block;width:100%;height:150px;object-fit:cover;object-position:top;cursor:zoom-in}
+.bpth figcaption{font-size:12.5px;font-weight:600;padding:6px 10px;text-align:center}
+.bpth .bpmiss{height:150px;display:grid;place-items:center;color:var(--r,#B42318);background:#FDF1F0;font-weight:700}
 </style>
 
 <style id="nvgd">
@@ -3697,7 +3703,7 @@ function bpWiz_() {
       var okRow = function (t, ok, warn) { return '<div class="bpli"><span>' + t + '</span>' + (ok ? bpChip_('تم', 'bpok') : bpChip_(warn || 'ناقص', 'bpbad')) + '</div>'; };
       var nNo = d.form.checks.filter(function (c) { var v = w.checks[c[0]]; return v && !v.ok; }).length;
       h += '<div class="card" style="margin:0 0 12px">' + okRow('إقفال يوم ' + bpDayT_(d.day) + ' · فرع ' + esc(d.brName), true) + okRow('الكاش في الدرج: ' + (w.drawer ? n2(bpNum_(w.drawer)) : '—'), !!w.drawer) + okRow('مجموع مدى: ' + (w.mada ? n2(bpNum_(w.mada)) : '—'), w.mada !== '') +
-        okRow('صورة تقرير الإقفال', !!w.phRep) + okRow('صورة موازنة مدى', !!w.phMada) + okRow('تشيك التشغيل' + (nNo ? ' · ' + nNo + ' بند ما تم مع السبب' : ''), ckOk()) +
+        '</div><div class="bpth">' + [['phRep', 'تقرير الإقفال'], ['phMada', 'موازنة مدى']].map(function (p) { return '<figure>' + (w[p[0]] ? '<img src="' + w[p[0]] + '" alt="' + p[1] + '" data-zoom="' + p[0] + '">' : '<div class="bpmiss">ناقص</div>') + '<figcaption>' + p[1] + '</figcaption></figure>'; }).join('') + '</div><button type="button" class="bplnk" id="bw_chg">غيّر الصور أو الملفات</button><div class="card" style="margin:0 0 12px">' + okRow('تشيك التشغيل' + (nNo ? ' · ' + nNo + ' بند ما تم مع السبب' : ''), ckOk()) +
         (function () { var info = function (t) { return '<div class="bpli"><span>' + t + '</span></div>'; }, rn = w.ret ? w.returns.filter(function (r) { return r.item; }).length : 0, sn = w.supply.filter(function (r) { return r.item; }).length;
           return info('الرجيع: ' + (!w.ret ? 'ما فيه' : (w.retOx === 'yes' ? n2(bpNum_(w.retQty)) + ' · مرفوع في أونكس' : 'ما انرفع في أونكس'))) + (bpNum_(w.exp) > 0 ? info('المصروف: ' + n2(bpNum_(w.exp)) + ' · ' + esc(w.expNote)) : '') + (w.complaints ? info('فيه ملاحظات عملاء') : ''); })() + '</div>' +
         '<label class="bppl"><input type="checkbox" id="bw_pl"' + (w.pledge ? ' checked' : '') + '><span>أتعهد إن البيانات صحيحة، وإن الكاش المكتوب هو الموجود فعلياً في الدرج، وأتحمّل المسؤولية عن أي نقص أو خطأ.</span></label>' +
@@ -3732,6 +3738,8 @@ function bpWiz_() {
     md.querySelectorAll('[data-rox]').forEach(function (b) { b.onclick = function () { grab(); w.retOx = b.dataset.rox; draw(); }; });
     md.querySelectorAll('[data-ck]').forEach(function (b) { b.onclick = function () { grab(); var k = b.dataset.ck, v = w.checks[k] || {}; if (b.dataset.v === '1') w.checks[k] = {ok: true, no: false, note: ''}; else w.checks[k] = {ok: false, no: true, note: v.note || ''}; draw(); }; });
     md.querySelectorAll('[data-ph]').forEach(function (inp) { inp.onchange = function () { grab(); bpPhoto_(inp, function (u) { w[inp.dataset.ph] = u; save(); draw(); }); }; });
+    md.querySelectorAll('[data-zoom]').forEach(function (im) { im.onclick = function () { modal('<img src="' + w[im.dataset.zoom] + '" alt="" style="width:100%;border-radius:14px">'); }; });   // يكبّر المرفق قبل الإرسال
+    var chg = md.querySelector('#bw_chg'); if (chg) chg.onclick = function () { w.step = 3; save(); draw(); };
     var pl = md.querySelector('#bw_pl'); if (pl) pl.onchange = function () { w.pledge = pl.checked; save(); };
     var bk = md.querySelector('#bwb'); if (bk) bk.onclick = function () { grab(); w.step--; draw(); };
     var nx = md.querySelector('#bwn'); if (nx) nx.onclick = function () { grab(); var er = check(); if (er) { msg('bpwm', er); return; } w.step++; save(); draw(); md.querySelector('.card').scrollTop = 0; };
