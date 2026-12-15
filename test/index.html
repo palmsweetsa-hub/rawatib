@@ -776,7 +776,7 @@ label{color:var(--ink1);font-weight:600;font-size:12.5px}
 .login .lg-top b{color:var(--ink)}.login .lg-top small{color:var(--mu)}.login .lg-top img{content:url(brand-heart.svg);width:64px;height:58px}
 .tx-f{width:auto;min-height:38px!important;padding:4px 30px 4px 12px!important;font-size:12.5px!important;border-radius:12px!important;max-width:200px}
 /* ===== صفحة الفرع وإقفالات الفروع (١٥ ديسمبر ٢٠٢٦) ===== */
-.bpw{display:flex;flex-direction:column}
+.bpw{display:grid;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.bpw{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.bpw>.bpal,.bpw>.bp2,.bpw>.bpfw{grid-column:1/-1}}.bpw>.card{margin-bottom:12px}
 .bpcard .bphd,.bphd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.bphd b{font-weight:800;font-size:15.5px}.bphd .bpc{margin-inline-start:auto}
 .bpc{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:3px 9px;white-space:nowrap}
 .bpok{background:var(--g2);color:var(--g)}.bpbad{background:var(--r2);color:var(--r)}.bpwait{background:var(--a2);color:var(--a)}.bpnv{background:var(--b2);color:var(--n)}
@@ -3574,7 +3574,7 @@ function bpRender_() {
     (d.reports.length ? d.reports.slice(0, 4).map(function (r) { var st = {new: ['انفتح', 'bpnv'], prog: ['قيد التنفيذ', 'bpwait'], returned: ['قيد التنفيذ', 'bpwait'], wait: ['انحل', 'bpok'], done: ['انحل', 'bpok'], cancel: ['انقفل', 'bpwait']}[r.state] || [r.state, 'bpwait']; return '<div class="bpli bplk" data-bprep="' + r.id + '"><span>' + esc(r.type) + ' · ' + esc(String(r.title).replace(/^بلاغ [^:]*: /, '')) + '<small>' + esc(r.at) + ' · ' + esc(r.who) + '</small></span>' + bpChip_(st[0], st[1]) + '</div>'; }).join('') : '<p class="bpmu">ما رفعت بلاغات.</p>') +
     '<button type="button" class="btn" id="bprpt">' + I('plus', 18) + 'بلاغ جديد</button></div></div>';
   // الشهر
-  h += '<div class="card bpcard"><div class="bphd">' + I('cal', 20) + '<b>الشهر · فرع ' + esc(d.brName) + '</b></div>' + bpGrid_(d.month) + bpLegend_() + '</div>';
+  h += '<div class="card bpcard bpfw"><div class="bphd">' + I('cal', 20) + '<b>الشهر · فرع ' + esc(d.brName) + '</b></div>' + bpGrid_(d.month) + bpLegend_() + '</div>';
   $('view').innerHTML = ph('صفحة الفرع', 'فرع ' + esc(d.brName) + ' · ' + esc(d.name)) + sw + '<div class="bpw">' + h + '</div>';
   bpBind_();
 }
