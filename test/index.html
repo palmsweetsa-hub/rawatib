@@ -3572,6 +3572,7 @@ function bpRender_() {
     h += '<div class="card bpal"><b>' + I('alert', 18) + 'إقفال ' + bpDayT_(o.day) + '</b><p>' + why + '</p>' +
       (o.explain ? '<p class="bpmu">توضيحك: ' + esc(o.explain) + '</p>' : '') +
       '<textarea id="bpx_' + o.id + '" placeholder="اكتب وش صار بالضبط" maxlength="500"></textarea><div class="bprow"><button type="button" class="btn" data-bpexp="' + o.id + '">أرسل التوضيح</button><button type="button" class="btn bpln" data-bpfix="' + o.id + '">غلطت في الرقم</button></div>' +
+      (o.rv === 'ret' ? '<p class="bpmu" style="margin-top:10px">إذا المطلوب صورة أوضح، صوّرها من جديد:</p><div class="bprow">' + [['rep', 'تقرير الإقفال'], ['mada', 'موازنة مدى']].map(function (p) { return '<label class="bpshot bpsm" style="margin-top:0"><span>' + I('cam', 20) + 'صورة جديدة: ' + p[1] + '</span><input type="file" accept="image/*" capture="environment" data-bprph="' + o.id + '|' + p[0] + '" style="display:none"></label>'; }).join('') + '</div>' : '') +
       (o.fix && o.fix.state === 'wait' ? '<p class="bpmu">طلب تصحيحك ينتظر الاعتماد.</p>' : '') + '</div>';
   });
   // إقفال اليوم
@@ -3600,6 +3601,7 @@ function bpRender_() {
   h += '<div class="card bpcard bpfw"><div class="bphd">' + I('cal', 20) + '<b>الشهر · فرع ' + esc(d.brName) + '</b></div>' + bpGrid_(d.month) + bpLegend_() + '</div>';
   $('view').innerHTML = ph('صفحة الفرع', 'فرع ' + esc(d.brName) + ' · ' + esc(d.name)) + sw + '<div class="bpw">' + h + '</div>';
   bpBind_();
+  $('view').querySelectorAll('[data-bprph]').forEach(function (inp) { inp.onchange = function () { var q = inp.dataset.bprph.split('|'), lb = inp.closest('label'); bpPhoto_(inp, function (u) { lb.querySelector('span').textContent = 'يرفع...'; call('bpRephoto', S.t, q[0], q[1], u).then(function () { toast('انرفعت الصورة الجديدة — رجع الإقفال للمراجعة'); bpReload_(); }, function (e) { toast(e.message); lb.querySelector('span').textContent = 'جرّب مرة ثانية'; }); }); }; });
 }
 function bpBind_() {
   var v = $('view'); if (!v) return;
