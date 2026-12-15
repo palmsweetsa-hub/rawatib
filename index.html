@@ -824,6 +824,22 @@ label{color:var(--ink1);font-weight:600;font-size:12.5px}
 .bpshot .bpgal{position:relative;z-index:2;background:rgba(255,255,255,.92);border-radius:8px;padding:2px 8px;margin-top:4px}
 .bpshot.done .bpgal{position:absolute;bottom:6px;left:6px;margin:0;font-size:11.5px}
 .bpph .bpshot{min-height:178px;padding-top:30px}.bpshot.done .bpgal{font-size:11px;padding:2px 7px}
+/* بلاغات الفروع المفتوحة فوق مهام المالك */
+.bprpo{border-color:#F1C9C4;background:#FFF8F6}
+.bprpo .tkc{margin-top:10px}
+/* مرفقات الإقفال في خطوة المراجعة */
+.bpth{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+.bpth figure{margin:0;border:1px solid var(--ln,#E3E6EC);border-radius:14px;overflow:hidden;background:#fff}
+.bpth img{display:block;width:100%;height:150px;object-fit:cover;object-position:top;cursor:zoom-in}
+.bpth figcaption{font-size:12.5px;font-weight:600;padding:6px 10px;text-align:center}
+.bpth .bpmiss{height:150px;display:grid;place-items:center;color:var(--r,#B42318);background:#FDF1F0;font-weight:700}
+.bpth figure.ok{border-color:#9FCDB3;background:#F3FAF6}
+.bpvbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 16px);margin:0 8px 6px;min-height:40px;border-radius:10px;border:1px solid var(--n,#14233A);background:#fff;color:var(--n,#14233A);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.bpseen{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:700;padding:0 8px 8px;color:var(--mu,#6B7280)}
+.bpth figure.ok .bpseen{color:var(--g,#2F6F4F)}
+.bppl.off{opacity:.45}
+.bpvw b{display:block;font-size:17px;margin:0 0 2px}
+.bpvw img{display:block;width:100%;border-radius:12px;border:1px solid var(--ln,#E3E6EC);margin:8px 0 12px;touch-action:pinch-zoom}
 </style>
 
 <style id="nvgd">
@@ -1266,6 +1282,7 @@ function greet() { var h = new Date().getHours(); return h < 12 ? 'صباح ال
 
 // ===== الدخول =====
 function showLogin(err) {
+  try { if (!S.warm) { S.warm = 1; fetch(API_URL, {method: 'POST', credentials: 'omit', redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn: 'ping', args: ['-']})}).catch(function () {}); } } catch (e) {}   // يصحّي الخادم وهو يكتب رقمه، فالدخول يصير أسرع
   document.body.classList.remove('in');
   $('app').innerHTML = '<div class="login"><div class="lg-top"><img src="logo-w.png" alt=""><b>شواطئ النخيل</b><small>النظام الموحد</small></div>' +
     '<div class="card"><label for="lu" style="margin-top:0">رقم المستخدم</label><input id="lu" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="next">' +
@@ -1300,7 +1317,7 @@ function ngSubs_() {
   var gi = ngOf_(S.tab); if (gi < 0) return ''; var ts = ngTabs_(NG[gi]), cur = DVK.indexOf(S.tab) >= 0 ? 'delivery' : (S.tab === 'leave' ? 'req' : S.tab); if (ts.length < 2) return '';
   return '<nav class="phs" aria-label="صفحات ' + NG[gi][1] + '">' + ts.map(function (t) { return '<button type="button" data-pgo="' + t + '" class="' + (t === cur ? 'on' : '') + '">' + ngName_(t) + '</button>'; }).join('') + '</nav>';
 }
-document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-pgo],[data-ng]') : null; if (!b) return; if (b.dataset.pgo) ngGo_(b.dataset.pgo); else { var ts = ngTabs_(NG[Number(b.dataset.ng)]); if (ts.length) ngGo_(ts[0]); } });
+document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-pgo],[data-ng]') : null; if (!b) return; if (b.dataset.pgo) ngGo_(b.dataset.pgo); else { var ts = ngTabs_(NG[Number(b.dataset.ng)]); if (ts.length) ngGo_(S.me && S.me.role === 'branch' && ts.indexOf('br') >= 0 ? 'br' : ts[0]); } });
 function tabName(t) { return t === 'vlist' && S.me && S.me.role === 'store' ? 'سنداتي' : TAB[t][0]; }
 function start(pre) {
   $('app').innerHTML = '<div class="wrap">' + skel() + '</div>';
@@ -3555,11 +3572,13 @@ function bpLegend_() { return '<div class="bpleg"><span><i class="bpg-ok">✓</i
 
 // ===== صفحة الفرع =====
 function vBr() {
+  if (!C.bp) { try { var cc = JSON.parse(localStorage.getItem('bpc') || 'null'); if (cc && S.me && cc.u === S.me.u && Date.now() - cc.at < 2 * 3600 * 1000 && (!S.bpBr || cc.d.br === S.bpBr)) C.bp = cc.d; } catch (e) {} }   // آخر نسخة من صفحة الفرع على الجوال: تطلع فوراً وتتحدّث من الخادم
   var tab = S.tab, had = !!(C.bp && (!S.bpBr || C.bp.br === S.bpBr));
   if (had) bpRender_();
-  call('bpHome', S.t, S.bpBr || '').then(function (d) { C.bp = d; S.bpBr = d.br; if (S.tab === tab) bpRender_(); }, function (e) { if (had) toast('ما قدرت أحدّث — ' + e.message); else fail(e); });
+  call('bpHome', S.t, S.bpBr || '').then(function (d) { C.bp = d; S.bpBr = d.br; bpKeep_(d); if (S.tab === tab) bpRender_(); }, function (e) { if (had) toast('ما قدرت أحدّث — ' + e.message); else fail(e); });
 }
-function bpReload_() { call('bpHome', S.t, S.bpBr || '').then(function (d) { C.bp = d; if (S.tab === 'br') bpRender_(); }, function (e) { toast(e.message); }); }
+function bpKeep_(d) { try { if (S.me) localStorage.setItem('bpc', JSON.stringify({u: S.me.u, at: Date.now(), d: d})); } catch (e) {} }
+function bpReload_() { call('bpHome', S.t, S.bpBr || '').then(function (d) { C.bp = d; bpKeep_(d); if (S.tab === 'br') bpRender_(); }, function (e) { toast(e.message); }); }
 function bpRender_() {
   var d = C.bp; if (!d) return;
   var td = d.today, rs = td ? BP_RES[td.res] : null, h = '';
@@ -3570,7 +3589,7 @@ function bpRender_() {
     h += '<div class="card bpal"><b>' + I('alert', 18) + 'إقفال ' + bpDayT_(o.day) + '</b><p>' + why + '</p>' +
       (o.explain ? '<p class="bpmu">توضيحك: ' + esc(o.explain) + '</p>' : '') +
       '<textarea id="bpx_' + o.id + '" placeholder="اكتب وش صار بالضبط" maxlength="500"></textarea><div class="bprow"><button type="button" class="btn" data-bpexp="' + o.id + '">أرسل التوضيح</button><button type="button" class="btn bpln" data-bpfix="' + o.id + '">غلطت في الرقم</button></div>' +
-      (o.rv === 'ret' ? '<p class="bpmu" style="margin-top:10px">إذا المطلوب صورة أوضح، صوّرها من جديد:</p><div class="bprow">' + [['rep', 'تقرير الإقفال'], ['mada', 'موازنة مدى']].map(function (p) { return '<label class="bpshot bpsm" style="margin-top:0"><span>' + I('cam', 20) + 'صورة جديدة: ' + p[1] + '</span><input type="file" accept="image/*" capture="environment" data-bprph="' + o.id + '|' + p[0] + '" style="display:none"></label>'; }).join('') + '</div>' : '') +
+      (o.rv === 'ret' ? '<p class="bpmu" style="margin-top:10px">إذا المطلوب صورة أوضح، صوّرها من جديد:</p><div class="bprow">' + [['rep', 'تقرير الإقفال'], ['mada', 'موازنة مدى']].map(function (p) { return '<label class="bpshot bpsm" style="margin-top:0"><span>' + I('cam', 20) + 'صورة جديدة: ' + p[1] + '</span><input type="file" accept="image/*" capture="environment" data-pdf="1" data-bprph="' + o.id + '|' + p[0] + '" style="display:none"></label>'; }).join('') + '</div>' : '') +
       (o.fix && o.fix.state === 'wait' ? '<p class="bpmu">طلب تصحيحك ينتظر الاعتماد.</p>' : '') + '</div>';
   });
   // إقفال اليوم
@@ -3592,7 +3611,7 @@ function bpRender_() {
   h += '<div class="bp2"><div class="card bpcard"><div class="bphd">' + I('tasks', 20) + '<b>مهامي</b>' + bpChip_(String(d.tasks.length), d.tasks.length ? 'bpnv' : 'bpok') + '</div>' +
     (d.tasks.length ? d.tasks.slice(0, 4).map(function (t) { return '<div class="bpli bplk" data-bptask="' + t.id + '"><span>' + esc(t.title) + (t.steps ? '<small>' + t.done + ' من ' + t.steps + ' خطوات</small>' : '') + '</span>' + (t.pri === 'urgent' ? bpChip_('عاجل', 'bpbad') : '') + '</div>'; }).join('') : '<p class="bpmu">ما عندك مهام مفتوحة.</p>') +
     '<button type="button" class="btn bpln" data-bpgo="tasks">افتح المهام</button></div>' +
-    '<div class="card bpcard"><div class="bphd">' + I('wrench', 20) + '<b>بلاغاتي</b></div>' +
+    '<div class="card bpcard"><div class="bphd">' + I('wrench', 20) + '<b>' + (d.role === 'branch' ? 'بلاغاتي' : 'بلاغات الفرع') + '</b></div>' +
     (d.reports.length ? d.reports.map(function (r) { var st = {new: ['انفتح', 'bpnv'], prog: ['قيد التنفيذ', 'bpwait'], returned: ['قيد التنفيذ', 'bpwait'], wait: ['انحل', 'bpok'], done: ['انحل', 'bpok'], cancel: ['انقفل', 'bpwait']}[r.state] || [r.state, 'bpwait']; return '<div class="bpli bplk" data-bprep="' + r.id + '"><span>' + esc(r.type) + ' · ' + esc(String(r.title).replace(/^بلاغ [^:]*: /, '')) + '<small>' + esc(r.at) + ' · ' + esc(r.who) + '</small></span>' + bpChip_(st[0], st[1]) + '</div>'; }).join('') : '<p class="bpmu">ما رفعت بلاغات.</p>') +
     '<button type="button" class="btn" id="bprpt">' + I('plus', 18) + 'بلاغ جديد</button></div></div>';
   // الشهر
@@ -3620,7 +3639,43 @@ function bpFixM_(id) {
   md.querySelectorAll('[data-f]').forEach(function (x) { x.onclick = function () { f = x.dataset.f; md.querySelectorAll('[data-f]').forEach(function (y) { y.classList.toggle('on', y === x); }); }; });
   md.querySelector('#bpfs').onclick = function () { var b = this; busy(b, true); call('bpFix', S.t, id, f, bpNum_($('bpfv').value), $('bpfr').value).then(function () { md.remove(); toast('انرسل طلب التصحيح'); bpReload_(); }, function (e) { busy(b, false); msg('bpfm', e.message); }); };
 }
-function bpPhoto_(inp, done) { var f = inp.files && inp.files[0]; if (!f) return; tkShrink_(f).then(done, function (e) { toast(e.message); }); }
+function bpSeenAll_(w) { var s = w.seen || {}; return !!(w.phRep && w.phMada && s.phRep && s.phMada); }
+var BP_PDFJ = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', BP_PDFW = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+function bpIsPdf_(f) { return !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')); }
+// ملف PDF (تقرير الإقفال أو إيصال الإيداع): أول 3 صفحات تنرسم صورة وحدة، وبعدها تمشي مثل أي صورة
+function bpPdf_(f) {
+  return new Promise(function (res, rej) {
+    var fail = function () { rej(new Error('ما قدرت أقرأ ملف الـ PDF')); };
+    if (f.size > 10 * 1024 * 1024) { rej(new Error('ملف الـ PDF أكبر من 10 ميقا')); return; }
+    var run = function () {
+      var rd = new FileReader();
+      rd.onload = function () {
+        var lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = BP_PDFW;
+        lib.getDocument({data: new Uint8Array(rd.result)}).promise.then(function (doc) {
+          var n = Math.min(doc.numPages, 3), pages = [];
+          var fin = function () {
+            var W = Math.max.apply(null, pages.map(function (c) { return c.width; })), H = pages.reduce(function (a, c) { return a + c.height; }, 0), k = Math.min(1, 2600 / H), o = document.createElement('canvas');
+            o.width = Math.round(W * k); o.height = Math.round(H * k); var ox = o.getContext('2d'); ox.fillStyle = '#fff'; ox.fillRect(0, 0, o.width, o.height);
+            var y = 0; pages.forEach(function (c) { ox.drawImage(c, 0, y, c.width * k, c.height * k); y += c.height * k; });
+            res(o.toDataURL('image/jpeg', 0.8));
+          };
+          var one = function (i) {
+            if (i > n) { fin(); return; }
+            doc.getPage(i).then(function (pg) {
+              var v = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: Math.min(3, 1280 / v.width)}), c = document.createElement('canvas');
+              c.width = Math.round(vp.width); c.height = Math.round(vp.height); var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+              pg.render({canvasContext: cx, viewport: vp}).promise.then(function () { pages.push(c); one(i + 1); }, fail);
+            }, fail);
+          };
+          one(1);
+        }, fail);
+      };
+      rd.onerror = fail; rd.readAsArrayBuffer(f);
+    };
+    if (window.pdfjsLib) run(); else { var sc = document.createElement('script'); sc.src = BP_PDFJ; sc.onload = run; sc.onerror = function () { rej(new Error('ما قدرت أفتح قارئ الـ PDF — تأكد من النت وجرّب مرة ثانية')); }; document.head.appendChild(sc); }
+  });
+}
+function bpPhoto_(inp, done) { var f = inp.files && inp.files[0]; if (!f) return; var pdf = bpIsPdf_(f); if (pdf) toast('جاري تجهيز ملف الـ PDF…'); (pdf ? bpPdf_(f) : tkShrink_(f)).then(done, function (e) { toast(e.message); }); }
 
 // ===== الإقفال: ٤ خطوات =====
 function bpWiz_() {
@@ -3629,33 +3684,34 @@ function bpWiz_() {
   w = w || {step: 1, drawer: '', mada: '', exp: '', expNote: '', checks: {}, ret: false, returns: [], supply: [], complaints: '', notes: '', phRep: '', phMada: '', pledge: false};
   var md = modal('<div id="bpwz"></div>', true); md.classList.add('bpfull');
   var save = function () { try { localStorage.setItem(key, JSON.stringify(w)); } catch (e) { try { var w2 = JSON.parse(JSON.stringify(w)); w2.phRep = ''; w2.phMada = ''; localStorage.setItem(key, JSON.stringify(w2)); } catch (e2) {} } };
-  var steps = ['الأرقام', 'الرجيع والتشيك', 'الصور والطلبات', 'المراجعة'];
+  var steps = ['الأرقام', 'الرجيع والتشيك', 'الصور والملاحظات', 'المراجعة'];
   var ckOk = function () { return d.form.checks.every(function (c) { var v = w.checks[c[0]]; return v && (v.ok || String(v.note || '').trim()); }); };
   function draw() {
     var s = w.step, h = '<div class="bpwh"><button type="button" class="ib" id="bpwx" aria-label="إغلاق">' + I('x', 18, 2.4) + '</button><div><b>إقفال اليوم · ' + bpDayT_(d.day) + '</b><small>فرع ' + esc(d.brName) + ' · ' + s + ' من 4</small></div></div>' +
       '<div class="bppr">' + steps.map(function (t, i) { return '<i class="' + (i < s ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="bpst">' + steps.map(function (t, i) { return i + 1 === s ? '<b>' + t + '</b>' : '<span>' + t + '</span>'; }).join('') + '</div>';
-    if (s === 1) h += '<div class="bpnote">' + I('lock', 16) + 'اكتب اللي عديته بيدك. ما تحتاج أرقام النظام، والمطابقة تصير بالليل.</div>' +
+    if (s === 1) h += (new Date().getHours() < 6 ? '<div class="bpnote">' + I('cal', 16) + 'الساعة بعد 12 الليل، والإقفال ينحسب على يوم ' + bpDayT_(d.day) + ' تلقائي.</div>' : '') + '<div class="bpnote">' + I('lock', 16) + 'اكتب اللي عديته بيدك. ما تحتاج أرقام النظام، والمطابقة تصير بالليل.</div>' +
       '<label>الكاش الموجود في الدرج الحين</label><input id="bw_dr" inputmode="decimal" autocomplete="off" value="' + esc(w.drawer) + '" placeholder="مثلاً 1,024">' +
       '<label>مجموع موازنة مدى</label><input id="bw_md" inputmode="decimal" autocomplete="off" value="' + esc(w.mada) + '">' +
       '<label>مصروف من الدرج اليوم <small>(إذا فيه)</small></label><input id="bw_ex" inputmode="decimal" autocomplete="off" value="' + esc(w.exp) + '">' +
       '<input id="bw_en" placeholder="سبب المصروف" maxlength="200" value="' + esc(w.expNote) + '"' + (bpNum_(w.exp) > 0 ? '' : ' style="display:none"') + '>' +
       '<p class="bpmu">الإيراد اللي أرسلته للمصنع ينحسب لحاله من «إرسال الإيراد».</p>';
     if (s === 2) h += '<label>يوجد رجيع اليوم؟</label><div class="seg"><button type="button" data-rt="0" class="' + (w.ret ? '' : 'on') + '">لا</button><button type="button" data-rt="1" class="' + (w.ret ? 'on' : '') + '">نعم</button></div>' +
-      (w.ret ? '<div id="bw_rl">' + (w.returns.length ? w.returns : [{item: '', qty: '', note: ''}]).map(function (r, i) { return '<div class="bprw"><input data-ri="' + i + '" data-k="item" placeholder="الصنف" value="' + esc(r.item) + '"><input data-ri="' + i + '" data-k="qty" placeholder="الكمية" inputmode="decimal" value="' + esc(r.qty) + '"><input data-ri="' + i + '" data-k="note" placeholder="السبب" value="' + esc(r.note) + '"></div>'; }).join('') + '</div><button type="button" class="bplnk" id="bw_ra">+ أضف صنف</button>' : '') +
+      (w.ret ? '<label>رفعت الرجيع في أونكس؟</label><div class="seg"><button type="button" data-rox="yes" class="' + (w.retOx === 'yes' ? 'on' : '') + '">نعم، رفعته</button><button type="button" data-rox="no" class="' + (w.retOx === 'no' ? 'on' : '') + '">لا، ما رفعته</button></div>' +
+        (w.retOx === 'yes' ? '<label>إجمالي كمية الرجيع <small>(عدد كل الأصناف مع بعض)</small></label><input id="bw_rq" inputmode="numeric" autocomplete="off" placeholder="مثلاً 12" value="' + esc(w.retQty || '') + '">' : '') +
+        (w.retOx === 'no' ? '<div class="bpnote">' + I('alert', 16) + 'الأفضل ترفع الرجيع في أونكس قبل الإقفال. إذا ما تقدر الحين اكتب السبب.</div><input id="bw_rn" maxlength="200" placeholder="وش السبب؟" value="' + esc(w.retNote || '') + '">' : '') : '') +
       '<label style="margin-top:14px">تشيك التشغيل</label><div class="bpck">' + d.form.checks.map(function (c) { var v = w.checks[c[0]] || {}; return '<div class="bpci' + (v.ok ? ' ok' : (v.no ? ' no' : '')) + '"><div><b>' + esc(c[1]) + '</b><span><button type="button" data-ck="' + c[0] + '" data-v="1">تم</button><button type="button" data-ck="' + c[0] + '" data-v="0">ما تم</button></span></div>' + (v.no ? '<input data-cn="' + c[0] + '" placeholder="وش السبب؟" maxlength="200" value="' + esc(v.note || '') + '">' : '') + '</div>'; }).join('') + '</div>';
-    if (s === 3) h += '<div class="bpph">' + [['phRep', 'تقرير الإقفال من الكاشير'], ['phMada', 'موازنة مدى']].map(function (p) { return '<label class="bpshot' + (w[p[0]] ? ' done' : '') + '">' + (w[p[0]] ? '<img src="' + w[p[0]] + '" alt="">' + '<span class="bpc bpok">تم</span>' : I('cam', 26) + '<span>صوّر ' + p[1] + '</span>') + '<input type="file" accept="image/*" capture="environment" data-ph="' + p[0] + '" style="display:none"><b>' + p[1] + '</b></label>'; }).join('') + '</div><p class="bpmu">الصورة تنضغط قبل الرفع، فما تاخذ من باقة الجوال.</p>' +
+    if (s === 3) h += '<div class="bpph">' + [['phRep', 'تقرير الإقفال من الكاشير'], ['phMada', 'موازنة مدى']].map(function (p) { return '<label class="bpshot' + (w[p[0]] ? ' done' : '') + '">' + (w[p[0]] ? '<img src="' + w[p[0]] + '" alt="">' + '<span class="bpc bpok">تم</span>' : I('cam', 26) + '<span>صوّر ' + p[1] + '</span>') + '<input type="file" accept="image/*" capture="environment" data-pdf="1" data-ph="' + p[0] + '" style="display:none"><b>' + p[1] + '</b></label>'; }).join('') + '</div><p class="bpmu">صوّر بالكاميرا، أو اختر صورة أو ملف PDF من الجوال. الملف ينضغط قبل الرفع.</p>' +
       '<label>شكاوى أو ملاحظات العملاء</label><textarea id="bw_cp" maxlength="600">' + esc(w.complaints) + '</textarea>' +
-      '<label>طلبات توريد من شركات خارجية</label><div id="bw_sl">' + w.supply.map(function (r, i) { return '<div class="bprw"><input data-si="' + i + '" data-k="item" placeholder="الصنف" value="' + esc(r.item) + '"><input data-si="' + i + '" data-k="qty" placeholder="الكمية" inputmode="decimal" value="' + esc(r.qty) + '"><input data-si="' + i + '" data-k="sup" placeholder="الشركة" value="' + esc(r.sup) + '"></div>'; }).join('') + '</div><button type="button" class="bplnk" id="bw_sa">+ أضف صنف</button>' +
       '<label>ملاحظات</label><textarea id="bw_nt" maxlength="600">' + esc(w.notes) + '</textarea>' +
       '<div class="bpnote">' + I('wrench', 16) + 'عندك عطل أو صيانة؟ ارفع «بلاغ جديد» من الصفحة الرئيسية بعد الإقفال.</div>';
     if (s === 4) {
       var okRow = function (t, ok, warn) { return '<div class="bpli"><span>' + t + '</span>' + (ok ? bpChip_('تم', 'bpok') : bpChip_(warn || 'ناقص', 'bpbad')) + '</div>'; };
       var nNo = d.form.checks.filter(function (c) { var v = w.checks[c[0]]; return v && !v.ok; }).length;
-      h += '<div class="card" style="margin:0 0 12px">' + okRow('التاريخ والفرع والموظف تلقائي', true) + okRow('الكاش في الدرج: ' + (w.drawer ? n2(bpNum_(w.drawer)) : '—'), !!w.drawer) + okRow('مجموع مدى: ' + (w.mada ? n2(bpNum_(w.mada)) : '—'), w.mada !== '') +
-        okRow('صورة تقرير الإقفال', !!w.phRep) + okRow('صورة موازنة مدى', !!w.phMada) + okRow('تشيك التشغيل' + (nNo ? ' · ' + nNo + ' بند ما تم مع السبب' : ''), ckOk()) +
+      h += '<div class="card" style="margin:0 0 12px">' + okRow('إقفال يوم ' + bpDayT_(d.day) + ' · فرع ' + esc(d.brName), true) + okRow('الكاش في الدرج: ' + (w.drawer ? n2(bpNum_(w.drawer)) : '—'), !!w.drawer) + okRow('مجموع مدى: ' + (w.mada ? n2(bpNum_(w.mada)) : '—'), w.mada !== '') +
+        '</div><div class="bpth">' + [['phRep', 'تقرير الإقفال'], ['phMada', 'موازنة مدى']].map(function (p) { var sn = (w.seen || {})[p[0]]; return '<figure class="' + (sn ? 'ok' : '') + '">' + (w[p[0]] ? '<img src="' + w[p[0]] + '" alt="' + p[1] + '" data-zoom="' + p[0] + '">' : '<div class="bpmiss">ناقص</div>') + '<figcaption>' + p[1] + '</figcaption>' + (w[p[0]] ? '<button type="button" class="bpvbtn" data-zoom="' + p[0] + '">' + I('eye', 16) + 'عرض المرفق</button>' : '') + '<span class="bpseen">' + (sn ? I('check', 15, 2.6) + 'تم التأكد' : 'ما انفتح بعد') + '</span></figure>'; }).join('') + '</div><button type="button" class="bplnk" id="bw_chg">غيّر الصور أو الملفات</button><div class="card" style="margin:0 0 12px">' + okRow('تشيك التشغيل' + (nNo ? ' · ' + nNo + ' بند ما تم مع السبب' : ''), ckOk()) +
         (function () { var info = function (t) { return '<div class="bpli"><span>' + t + '</span></div>'; }, rn = w.ret ? w.returns.filter(function (r) { return r.item; }).length : 0, sn = w.supply.filter(function (r) { return r.item; }).length;
-          return info('الرجيع: ' + (rn ? rn + ' صنف' : 'ما فيه')) + info('طلبات التوريد: ' + (sn ? sn + ' صنف' : 'ما فيه')) + (bpNum_(w.exp) > 0 ? info('المصروف: ' + n2(bpNum_(w.exp)) + ' · ' + esc(w.expNote)) : '') + (w.complaints ? info('فيه ملاحظات عملاء') : ''); })() + '</div>' +
-        '<label class="bppl"><input type="checkbox" id="bw_pl"' + (w.pledge ? ' checked' : '') + '><span>أتعهد إن البيانات صحيحة، وإن الكاش المكتوب هو الموجود فعلياً في الدرج، وأتحمّل المسؤولية عن أي نقص أو خطأ.</span></label>' +
+          return info('الرجيع: ' + (!w.ret ? 'ما فيه' : (w.retOx === 'yes' ? n2(bpNum_(w.retQty)) + ' · مرفوع في أونكس' : 'ما انرفع في أونكس'))) + (bpNum_(w.exp) > 0 ? info('المصروف: ' + n2(bpNum_(w.exp)) + ' · ' + esc(w.expNote)) : '') + (w.complaints ? info('فيه ملاحظات عملاء') : ''); })() + '</div>' +
+        (bpSeenAll_(w) ? '' : '<div class="bpnote">' + I('lock', 16) + 'افتح «عرض المرفق» لتقرير الإقفال وموازنة مدى، وتأكد من التاريخ والمجاميع، وبعدها تقدر تتعهد.</div>') + '<label class="bppl' + (bpSeenAll_(w) ? '' : ' off') + '"><input type="checkbox" id="bw_pl"' + (w.pledge && bpSeenAll_(w) ? ' checked' : '') + (bpSeenAll_(w) ? '' : ' disabled') + '><span>أتعهد إن البيانات صحيحة، وإن الكاش المكتوب هو الموجود فعلياً في الدرج، وأتحمّل المسؤولية عن أي نقص أو خطأ.</span></label>' +
         '<p class="bpmu">بعد الإرسال ما تقدر تعدّل الأرقام. إذا غلطت ترفع «طلب تصحيح».</p>';
     }
     h += '<div class="msg" id="bpwm"></div><div class="bprow">' + (s > 1 ? '<button type="button" class="btn bpln" id="bwb">رجوع</button>' : '') + (s < 4 ? '<button type="button" class="btn" id="bwn">التالي</button>' : '<button type="button" class="btn bpgd" id="bws">' + I('send', 18) + 'أرسل الإقفال</button>') + '</div>';
@@ -3664,6 +3720,7 @@ function bpWiz_() {
   function grab() {
     var g = function (id) { var e = md.querySelector('#' + id); return e ? e.value : null; };
     if (w.step === 1) { w.drawer = bpNum_(g('bw_dr')); w.mada = bpNum_(g('bw_md')); w.exp = bpNum_(g('bw_ex')); w.expNote = g('bw_en') || ''; }
+    if (w.step === 2) { if (g('bw_rq') !== null) w.retQty = g('bw_rq'); if (g('bw_rn') !== null) w.retNote = g('bw_rn'); }
     if (w.step === 3) { w.complaints = g('bw_cp') || ''; w.notes = g('bw_nt') || ''; }
     md.querySelectorAll('[data-ri]').forEach(function (e) { var i = Number(e.dataset.ri); w.returns[i] = w.returns[i] || {item: '', qty: '', note: ''}; w.returns[i][e.dataset.k] = e.value; });
     md.querySelectorAll('[data-si]').forEach(function (e) { var i = Number(e.dataset.si); w.supply[i] = w.supply[i] || {item: '', qty: '', sup: ''}; w.supply[i][e.dataset.k] = e.value; });
@@ -3672,6 +3729,9 @@ function bpWiz_() {
   }
   function check() {
     if (w.step === 1) { if (w.drawer === '') return 'اكتب الكاش اللي في الدرج'; if (w.mada === '') return 'اكتب مجموع مدى (صفر إذا ما فيه)'; if (Number(w.exp) > 0 && !w.expNote.trim()) return 'اكتب سبب المصروف'; }
+    if (w.step === 2 && w.ret && !w.retOx) return 'اختر: رفعت الرجيع في أونكس أو لا';
+    if (w.step === 2 && w.ret && w.retOx === 'yes' && !(Number(bpNum_(w.retQty)) > 0)) return 'اكتب إجمالي كمية الرجيع';
+    if (w.step === 2 && w.ret && w.retOx === 'no' && !String(w.retNote || '').trim()) return 'اكتب سبب إن الرجيع ما انرفع في أونكس';
     if (w.step === 2 && !ckOk()) return 'علّم كل بند في التشيك «تم» أو اكتب السبب';
     if (w.step === 3 && (!w.phRep || !w.phMada)) return 'صوّر تقرير الإقفال وموازنة مدى';
     return '';
@@ -3680,18 +3740,24 @@ function bpWiz_() {
     md.querySelector('#bpwx').onclick = function () { grab(); md.remove(); };
     var ex = md.querySelector('#bw_ex'); if (ex) ex.oninput = function () { md.querySelector('#bw_en').style.display = Number(bpNum_(ex.value)) > 0 ? '' : 'none'; };
     md.querySelectorAll('[data-rt]').forEach(function (b) { b.onclick = function () { grab(); w.ret = b.dataset.rt === '1'; draw(); }; });
-    var ra = md.querySelector('#bw_ra'); if (ra) ra.onclick = function () { grab(); w.returns.push({item: '', qty: '', note: ''}); draw(); };
-    var sa = md.querySelector('#bw_sa'); if (sa) sa.onclick = function () { grab(); w.supply.push({item: '', qty: '', sup: ''}); draw(); };
+    md.querySelectorAll('[data-rox]').forEach(function (b) { b.onclick = function () { grab(); w.retOx = b.dataset.rox; draw(); }; });
     md.querySelectorAll('[data-ck]').forEach(function (b) { b.onclick = function () { grab(); var k = b.dataset.ck, v = w.checks[k] || {}; if (b.dataset.v === '1') w.checks[k] = {ok: true, no: false, note: ''}; else w.checks[k] = {ok: false, no: true, note: v.note || ''}; draw(); }; });
-    md.querySelectorAll('[data-ph]').forEach(function (inp) { inp.onchange = function () { grab(); bpPhoto_(inp, function (u) { w[inp.dataset.ph] = u; save(); draw(); }); }; });
+    md.querySelectorAll('[data-ph]').forEach(function (inp) { inp.onchange = function () { grab(); bpPhoto_(inp, function (u) { w[inp.dataset.ph] = u; w.seen = w.seen || {}; w.seen[inp.dataset.ph] = false; save(); draw(); }); }; });
+    md.querySelectorAll('[data-zoom]').forEach(function (im) { im.onclick = function () {   // عرض المرفق كامل، والموظف يأكد إنه شافه
+      var k = im.dataset.zoom, nm = k === 'phRep' ? 'تقرير الإقفال' : 'موازنة مدى', vw = modal('<div class="bpvw"><b>' + nm + ' · ' + bpDayT_(d.day) + '</b><p class="bpmu">تأكد إن التاريخ والمجاميع صحيحة. تقدر تكبّر الصورة بأصابعك.</p><img src="' + w[k] + '" alt="' + nm + '"><div class="bprow"><button type="button" class="btn bpln" id="bpvx">رجوع</button><button type="button" class="btn" style="background:var(--g)" id="bpvok">' + I('check', 18, 2.6) + 'تم التأكد</button></div></div>', true);
+      vw.querySelector('#bpvx').onclick = function () { vw.remove(); };
+      vw.querySelector('#bpvok').onclick = function () { w.seen = w.seen || {}; w.seen[k] = true; save(); vw.remove(); draw(); };
+    }; });
+    var chg = md.querySelector('#bw_chg'); if (chg) chg.onclick = function () { w.step = 3; save(); draw(); };
     var pl = md.querySelector('#bw_pl'); if (pl) pl.onchange = function () { w.pledge = pl.checked; save(); };
     var bk = md.querySelector('#bwb'); if (bk) bk.onclick = function () { grab(); w.step--; draw(); };
     var nx = md.querySelector('#bwn'); if (nx) nx.onclick = function () { grab(); var er = check(); if (er) { msg('bpwm', er); return; } w.step++; save(); draw(); md.querySelector('.card').scrollTop = 0; };
     var sb = md.querySelector('#bws'); if (sb) sb.onclick = function () {
+      if (!bpSeenAll_(w)) { msg('bpwm', 'افتح المرفقين وأكّد عليهم قبل الإرسال'); return; }
       if (!w.pledge) { msg('bpwm', 'علّم على التعهد أول'); return; }
       busy(sb, true);
       var ck = {}; d.form.checks.forEach(function (c) { var v = w.checks[c[0]] || {}; ck[c[0]] = {ok: !!v.ok, note: v.note || ''}; });
-      call('bpClose', S.t, {br: d.br, drawer: w.drawer, mada: w.mada, exp: w.exp, expNote: w.expNote, checks: ck, returns: w.ret ? w.returns : [], supply: w.supply, complaints: w.complaints, notes: w.notes, phRep: w.phRep, phMada: w.phMada, pledge: true}).then(function (r) {
+      call('bpClose', S.t, {br: d.br, drawer: w.drawer, mada: w.mada, exp: w.exp, expNote: w.expNote, checks: ck, returns: w.ret ? [{item: 'رجيع اليوم', qty: w.retOx === 'yes' ? bpNum_(w.retQty) : 0, note: w.retOx === 'yes' ? 'مرفوع في أونكس' : 'ما انرفع في أونكس: ' + String(w.retNote || '').trim()}] : [], supply: [], complaints: w.complaints, notes: w.notes, phRep: w.phRep, phMada: w.phMada, pledge: true}).then(function (r) {
         try { localStorage.removeItem(key); } catch (e) {}
         md.querySelector('#bpwz').innerHTML = '<div class="bpdone">' + I('check', 34, 2.6) + '<b>انرسل الإقفال</b><p>المطابقة مع مبيعات الكاشير تطلع الصبح، وتشوفها في صفحتك.</p><button type="button" class="btn" id="bpdn">تمام</button></div>';
         md.querySelector('#bpdn').onclick = function () { md.remove(); bpReload_(); };
@@ -3705,7 +3771,7 @@ function bpWiz_() {
 function bpRevM_() {
   var d = C.bp, via = '', ph = '';
   var md = modal('<h2>' + I('send', 20) + 'أرسلت إيراد للمصنع</h2><label>المبلغ</label><input id="bpra" inputmode="decimal" autocomplete="off" placeholder="مثلاً 550"><label>مع مين؟</label><div class="bpchips">' + d.form.vias.map(function (v) { return '<button type="button" data-via="' + v.k + '">' + esc(v.t) + '</button>'; }).join('') + '</div>' +
-    '<label class="bpshot bpsm" id="bprl"><span>' + I('cam', 22) + 'صورة ورقة التسليم</span><input type="file" accept="image/*" capture="environment" id="bprp" style="display:none"></label><p class="bpmu" id="bprh">اختر مع مين راح المبلغ.</p><div class="msg" id="bprm"></div><button type="button" class="btn bpgd" id="bprs">' + I('send', 18) + 'أرسلت الإيراد</button>');
+    '<label class="bpshot bpsm" id="bprl"><span>' + I('cam', 22) + 'صورة ورقة التسليم</span><input type="file" accept="image/*" capture="environment" data-pdf="1" id="bprp" style="display:none"></label><p class="bpmu" id="bprh">اختر مع مين راح المبلغ.</p><div class="msg" id="bprm"></div><button type="button" class="btn bpgd" id="bprs">' + I('send', 18) + 'أرسلت الإيراد</button>');
   md.querySelectorAll('[data-via]').forEach(function (b) { b.onclick = function () { via = b.dataset.via; md.querySelectorAll('[data-via]').forEach(function (x) { x.classList.toggle('on', x === b); }); var v = d.form.vias.filter(function (x) { return x.k === via; })[0]; md.querySelector('#bprh').textContent = v && v.photo ? (via === 'bank' ? 'صورة إيصال الإيداع لازمة.' : 'صورة ورقة التسليم لازمة.') : 'الصورة اختيارية.'; if (!ph) md.querySelector('#bprl span').innerHTML = I('cam', 22) + (via === 'bank' ? 'صورة إيصال الإيداع' : 'صورة ورقة التسليم'); }; });
   md.querySelector('#bprp').onchange = function () { var inp = this; bpPhoto_(inp, function (u) { ph = u; md.querySelector('#bprl').classList.add('done'); md.querySelector('#bprl span').innerHTML = I('check', 20, 2.6) + 'انضافت الصورة'; }); };
   md.querySelector('#bprs').onclick = function () { var b = this; busy(b, true); call('bpRevSend', S.t, {br: d.br, amount: bpNum_($('bpra').value), via: via, photo: ph}).then(function () { md.remove(); toast('انرسل — يوصل تنبيه للمالك'); bpReload_(); }, function (e) { busy(b, false); msg('bprm', e.message); }); };
@@ -3716,7 +3782,7 @@ function bpRptM_() {
   var d = C.bp, type = 'maint', urgent = false, phs = [];
   var md = modal('<h2>' + I('wrench', 20) + 'بلاغ جديد</h2><label>نوع البلاغ</label><div class="bpchips">' + Object.keys(d.form.types).map(function (k) { return '<button type="button" data-ty="' + k + '" class="' + (k === type ? 'on' : '') + '">' + esc(d.form.types[k]) + '</button>'; }).join('') + '</div>' +
     '<label>وش المشكلة؟</label><textarea id="bprt" maxlength="800" placeholder="اكتب بالتفصيل"></textarea><label>عاجل؟</label><div class="seg"><button type="button" data-ur="0" class="on">عادي</button><button type="button" data-ur="1">عاجل</button></div><p class="bpmu">العاجل: يوقف البيع، أو يخرّب بضاعة، أو فيه خطر.</p>' +
-    '<label class="bpshot bpsm" id="bppl"><span>' + I('cam', 22) + 'أضف صورة (لين 3)</span><input type="file" accept="image/*" capture="environment" id="bppp" style="display:none"></label><div class="bpnote" id="bpto">' + I('send', 16) + 'يوصل لـ ' + esc(d.form.route[type]) + '</div><div class="msg" id="bpmm"></div><button type="button" class="btn" id="bpps">' + I('send', 18) + 'أرسل البلاغ</button>');
+    '<label class="bpshot bpsm" id="bppl"><span>' + I('cam', 22) + 'أضف صورة (لين 3)</span><input type="file" accept="image/*" capture="environment" data-pdf="1" id="bppp" style="display:none"></label><div class="bpnote" id="bpto">' + I('send', 16) + 'يوصل لـ ' + esc(d.form.route[type]) + '</div><div class="msg" id="bpmm"></div><button type="button" class="btn" id="bpps">' + I('send', 18) + 'أرسل البلاغ</button>');
   md.querySelectorAll('[data-ty]').forEach(function (b) { b.onclick = function () { type = b.dataset.ty; md.querySelectorAll('[data-ty]').forEach(function (x) { x.classList.toggle('on', x === b); }); md.querySelector('#bpto').innerHTML = I('send', 16) + 'يوصل لـ ' + esc(d.form.route[type]) + (urgent ? ' · مع تنبيه فوري' : ''); }; });
   md.querySelectorAll('[data-ur]').forEach(function (b) { b.onclick = function () { urgent = b.dataset.ur === '1'; md.querySelectorAll('[data-ur]').forEach(function (x) { x.classList.toggle('on', x === b); }); md.querySelector('#bpto').innerHTML = I('send', 16) + 'يوصل لـ ' + esc(d.form.route[type]) + (urgent ? ' · مع تنبيه فوري' : ''); }; });
   md.querySelector('#bppp').onchange = function () { var inp = this; if (phs.length >= 3) { toast('3 صور كحد أقصى'); return; } bpPhoto_(inp, function (u) { phs.push(u); md.querySelector('#bppl span').innerHTML = I('check', 20, 2.6) + phs.length + ' صورة · أضف ثانية'; }); };
@@ -3728,7 +3794,7 @@ function bpRepView_(id) {
     var st = {new: 'انفتح', prog: 'قيد التنفيذ', returned: 'قيد التنفيذ', wait: 'انحل', done: 'انحل', cancel: 'انقفل'}[r.state] || r.state;
     md.querySelector('#bprv').innerHTML = '<h2>' + I('wrench', 20) + esc(r.type) + (r.pri === 'urgent' ? ' ' + bpChip_('عاجل', 'bpbad') : '') + ' ' + bpChip_(st, 'bpnv') + '</h2><p>' + esc(String(r.det).split('\n\n')[0]) + '</p><p class="bpmu">رقم البلاغ ' + esc(r.id) + ' · عند ' + esc(r.who) + '</p>' +
       '<div class="bptl"><div class="on">انرفع البلاغ<small>' + esc(r.at) + '</small></div>' + r.log.map(function (l, i) { return '<div>' + esc(l.user) + ': ' + esc(l.text || (l.img ? 'صورة' : l.kind)) + (l.img ? ' <button type="button" class="bpsb" data-rimg="' + i + '">' + I('cam', 14) + 'شوف الصورة</button>' : '') + '<small>' + esc(l.at) + '</small></div>'; }).join('') + '</div>' +
-      (S.me.role !== 'acc' ? '<label>رد أو ملاحظة</label><textarea id="bprn" maxlength="500"></textarea><label class="bpshot bpsm" id="bprnl"><span>' + I('cam', 20) + 'أضف صورة (اختياري)</span><input type="file" accept="image/*" capture="environment" id="bprnp" style="display:none"></label><div class="msg" id="bprm2"></div><button type="button" class="btn bpln" id="bprnb">أرسل الرد</button>' : '');
+      (S.me.role !== 'acc' ? '<label>رد أو ملاحظة</label><textarea id="bprn" maxlength="500"></textarea><label class="bpshot bpsm" id="bprnl"><span>' + I('cam', 20) + 'أضف صورة (اختياري)</span><input type="file" accept="image/*" capture="environment" data-pdf="1" id="bprnp" style="display:none"></label><div class="msg" id="bprm2"></div><button type="button" class="btn bpln" id="bprnb">أرسل الرد</button>' : '');
     var rph = ''; md.querySelectorAll('[data-rimg]').forEach(function (x) { x.onclick = function () { bpImgM_('rpt', id, x.dataset.rimg); }; });
     var np = md.querySelector('#bprnp'); if (np) np.onchange = function () { bpPhoto_(np, function (u) { rph = u; md.querySelector('#bprnl').classList.add('done'); md.querySelector('#bprnl span').innerHTML = I('check', 20, 2.6) + 'انضافت الصورة'; }); };
     var nb = md.querySelector('#bprnb'); if (nb) nb.onclick = function () { var b = this; busy(b, true); call('bpReportNote', S.t, id, $('bprn').value, rph).then(function () { md.remove(); toast('انرسل'); bpRepView_(id); }, function (e) { busy(b, false); msg('bprm2', e.message); }); };
@@ -3788,7 +3854,7 @@ function clsDetail_(id) {
     '<div class="bpcalc">' + (r.state === 'sent' ? 'بانتظار مبيعات الكاشير لهذا اليوم من سحب الليل.' : 'الدرج المتوقع = درج اليوم السابق <b>' + nv(r.prev) + '</b> + كاش الكاشير <b>' + nv(r.onyxCash) + '</b> − الإيراد المرسل <b>' + nv(r.sent) + '</b> − المصروف <b>' + n2(r.exp) + '</b> = <b>' + nv(r.expect) + '</b><br>المكتوب <b>' + n2(r.drawer) + '</b> · الفرق <b dir="ltr">' + nv(r.dDrawer) + '</b><br>مدى المكتوب <b>' + n2(r.mada) + '</b> · شبكة الكاشير <b>' + nv(r.onyxNet) + '</b> · الفرق <b dir="ltr">' + nv(r.dMada) + '</b>') + '</div>' +
     (r.expNote ? '<p>المصروف: ' + esc(r.expNote) + '</p>' : '') + (r.explain ? '<p><b>توضيح الموظف:</b> ' + esc(r.explain) + '</p>' : '') +
     (cks.length ? '<p><b>تشيك ما تم:</b> ' + cks.map(esc).join(' · ') + '</p>' : '<p class="bpmu">تشيك التشغيل: كل البنود تمت.</p>') +
-    (r.returns && r.returns.length ? '<p><b>الرجيع:</b> ' + r.returns.map(function (x) { return esc(x.item) + ' × ' + esc(x.qty) + (x.note ? ' (' + esc(x.note) + ')' : ''); }).join('، ') + '</p>' : '') +
+    (r.returns && r.returns.length ? '<p><b>الرجيع:</b> ' + r.returns.map(function (x) { return x.item === 'رجيع اليوم' ? (Number(x.qty) ? 'إجمالي ' + n2(Number(x.qty)) + ' · ' : '') + esc(x.note) : esc(x.item) + ' × ' + esc(x.qty) + (x.note ? ' (' + esc(x.note) + ')' : ''); }).join('، ') + '</p>' : '') +
     (r.supply && r.supply.length ? '<p><b>طلبات توريد:</b> ' + r.supply.map(function (x) { return esc(x.item) + ' × ' + esc(x.qty) + (x.sup ? ' · ' + esc(x.sup) : ''); }).join('، ') + '</p>' : '') +
     (r.complaints ? '<p><b>شكاوى العملاء:</b> ' + esc(r.complaints) + '</p>' : '') + (r.notes ? '<p><b>ملاحظات:</b> ' + esc(r.notes) + '</p>' : '') +
     (r.fix && r.fix.state === 'wait' ? '<div class="card bpal" style="margin:10px 0"><b>طلب تصحيح</b><p>' + (r.fix.field === 'drawer' ? 'الكاش في الدرج' : 'مجموع مدى') + ': من ' + n2(r[r.fix.field]) + ' إلى ' + n2(r.fix.value) + ' · ' + esc(r.fix.reason) + '</p><div class="bprow"><button type="button" class="btn" data-fx="1">اعتمد التصحيح</button><button type="button" class="btn bpln" data-fx="0">ارفضه</button></div></div>' : '') +
@@ -3809,10 +3875,10 @@ function clsDetail_(id) {
     root.querySelectorAll('label input[type=file][capture]').forEach(function (inp) {
       var lb = inp.closest('label'), out = lb.classList.contains('btn');
       if (out ? (lb.nextElementSibling && lb.nextElementSibling.classList.contains('bpgal')) : lb.querySelector('.bpgal')) return;
-      var s = document.createElement('span'); s.className = 'bpgal' + (out ? ' out' : ''); s.textContent = out ? 'أو اختر من صور الجوال' : 'أو من صور الجوال';
+      var pdf = inp.dataset.pdf === '1', s = document.createElement('span'); s.className = 'bpgal' + (out ? ' out' : ''); s.textContent = pdf ? (out ? 'أو اختر صورة أو ملف PDF' : 'أو صورة أو ملف PDF') : (out ? 'أو اختر من صور الجوال' : 'أو من صور الجوال');
       s.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
-        var t = document.createElement('input'); t.type = 'file'; t.accept = 'image/*';
+        var t = document.createElement('input'); t.type = 'file'; t.accept = pdf ? 'image/*,application/pdf,.pdf' : 'image/*';
         t.onchange = function () { if (!t.files || !t.files.length) return; try { inp.files = t.files; } catch (x) {} inp.dispatchEvent(new Event('change', {bubbles: true})); };
         t.click();
       });
@@ -4748,6 +4814,8 @@ function tkOwner_(d) {
     h6_({kick: 'كل المهام المفتوحة', num: open.length, unit: open.length === 1 ? 'مهمة مفتوحة' : 'مهام مفتوحة',
       sub: (late.length ? '<em class="r">' + late.length + ' متأخرة</em>' : 'ما فيه متأخر') + ' · <em>' + wait.length + '</em> تنتظر تأكيدك · <em>' + weekDone.length + '</em> انقفلت هالأسبوع',
       cdTo: nx ? nx.t : 0, cdLabel: nx ? 'أقرب موعد<b>' + esc(nx.x.title) + '</b><small>' + esc(nx.x.whoName) + '</small>' : '', cdLate: 'حان الموعد', cdNone: 'ما فيه مواعيد قادمة', mid: h6Bars_(wk, 'المنجز آخر 7 أيام')}) + seg;
+  var bpRp = open.filter(function (x) { return String(x.src || '').indexOf('بلاغ:') === 0; });   // بلاغات الفروع المفتوحة فوق، عشان ما تضيع بين المهام
+  if (bpRp.length) h += '<div class="card bprpo"><div class="bphd">' + I('wrench', 20) + '<b>بلاغات الفروع المفتوحة · ' + bpRp.length + '</b></div>' + bpRp.map(function (x) { return tkCard_(x, true); }).join('') + '</div>';
   if (S.tkv === 'board') {
     var who = S.tkw, vis = T.filter(function (x) { return who === 'all' || x.who === who; });
     h += '<div class="chips" role="tablist">' + [['all', 'الكل', T.length]].concat(['store', 'acc', 'b1', 'b2', 'claude', 'owner'].map(function (w) { return [w, w === 'owner' ? 'أنا' : TK_WHO[w][0], T.filter(function (x) { return x.who === w && x.state !== 'done'; }).length]; })).map(function (o) { return '<button type="button" role="tab" aria-selected="' + (who === o[0]) + '" class="' + (who === o[0] ? 'on' : '') + '" data-tkw="' + o[0] + '">' + o[1] + ' · ' + o[2] + '</button>'; }).join('') + '</div>';
@@ -4784,7 +4852,7 @@ function tkMine_(d) {
   var doneToday = T.filter(function (x) { return (x.state === 'wait' || x.state === 'done') && String(x.doneAt).slice(0, 10) === today; });
   var tot = now.length + doneToday.length, pct = tot ? Math.round(doneToday.length / tot * 100) : 100, C = 213.6, late = open.filter(function (x) { return x.late; });
   var nx = tkNext_(open.filter(function (x) { return !x.late; })), ring = '<svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="التقدّم ' + pct + '%"><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="#F2C14E" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C + '" transform="rotate(-90 42 42)"/><text x="42" y="49" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">' + pct + '%</text></svg>';
-  var h = h6_({kick: 'يومي · ' + dayLabel(today, true), num: now.length, unit: now.length ? (now.length === 1 ? 'مهمة باقية لك اليوم' : 'مهام باقية لك اليوم') : 'خلصت كل مهام اليوم',
+  var h = (S.me && S.me.role === 'branch' ? ph('مهامي', esc(dayLabel(today, true))) : '') + h6_({kick: 'يومي · ' + dayLabel(today, true), num: now.length, unit: now.length ? (now.length === 1 ? 'مهمة باقية لك اليوم' : 'مهام باقية لك اليوم') : 'خلصت كل مهام اليوم',
     sub: tot ? 'خلصت <em>' + doneToday.length + '</em> من ' + tot + (late.length ? ' · <em class="r">' + late.length + ' متأخرة</em>' : '') : 'ما عندك مهام اليوم', side: ring,
     cdTo: nx ? nx.t : 0, cdLabel: nx ? 'باقي على<b>' + esc(nx.x.title) + '</b>' : '', cdLate: 'حان الموعد', cdNone: later.length ? '' : 'ما فيه مواعيد قادمة'});
   if (late.length) h += '<div class="tkwarn" role="status">' + I('alert', 20) + '<span>' + (late.length === 1 ? 'عندك مهمة متأخرة' : 'عندك ' + pl_(late.length, 'task') + ' متأخرة') + ' — لو ما انقفلت تنرفع للمالك في ملخص الصباح</span></div>';
