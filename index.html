@@ -3659,7 +3659,7 @@ function bpBind_() {
   };
 }
 function bpFixM_(id) {
-  var md = modal('<h2>طلب تصحيح</h2><p class="bpmu">الرقم الأول يبقى محفوظ، والتصحيح يعتمده المحاسب أو المالك.</p><label>الرقم اللي غلطت فيه</label><div class="seg"><button type="button" class="on" data-f="drawer">الكاش في الدرج</button><button type="button" data-f="mada">مجموع مدى</button></div><label>الرقم الصحيح</label><input id="bpfv" inputmode="decimal" autocomplete="off"><label>وش صار؟</label><textarea id="bpfr" maxlength="300"></textarea><div class="msg" id="bpfm"></div><button type="button" class="btn" id="bpfs">أرسل طلب التصحيح</button>'), f = 'drawer';
+  var md = modal('<h2>طلب تصحيح</h2><p class="bpmu">الرقم الأول يبقى محفوظ، والتصحيح يعتمده المحاسب أو المالك.</p><label>الرقم اللي غلطت فيه</label><div class="seg"><button type="button" class="on" data-f="drawer">الكاش في الدرج</button><button type="button" data-f="mada">مجموع مدى</button><button type="button" data-f="exp">المصروف</button></div><label>الرقم الصحيح</label><input id="bpfv" inputmode="decimal" autocomplete="off"><label>وش صار؟</label><textarea id="bpfr" maxlength="300"></textarea><div class="msg" id="bpfm"></div><button type="button" class="btn" id="bpfs">أرسل طلب التصحيح</button>'), f = 'drawer';
   md.querySelectorAll('[data-f]').forEach(function (x) { x.onclick = function () { f = x.dataset.f; md.querySelectorAll('[data-f]').forEach(function (y) { y.classList.toggle('on', y === x); }); }; });
   md.querySelector('#bpfs').onclick = function () { var b = this; busy(b, true); call('bpFix', S.t, id, f, bpNum_($('bpfv').value), $('bpfr').value).then(function () { md.remove(); toast('انرسل طلب التصحيح'); bpReload_(); }, function (e) { busy(b, false); msg('bpfm', e.message); }); };
 }
@@ -3752,7 +3752,7 @@ function bpWiz_() {
     save();
   }
   function check() {
-    if (w.step === 1) { if (w.drawer === '') return 'اكتب الكاش اللي في الدرج'; if (w.mada === '') return 'اكتب مجموع مدى (صفر إذا ما فيه)'; if (Number(w.exp) > 0 && !w.expNote.trim()) return 'اكتب سبب المصروف'; }
+    if (w.step === 1) { if (w.drawer === '') return 'اكتب الكاش اللي في الدرج'; if (w.mada === '') return 'اكتب مجموع مدى (صفر إذا ما فيه)'; if (Number(w.exp) > 0 && !w.expNote.trim()) return 'اكتب سبب المصروف'; var mx = Number((d.form || {}).expMax) || 1000; if (Number(w.exp) > mx) return 'المصروف ' + n2(Number(w.exp)) + ' ريال أكبر من الحد (' + n2(mx) + ' ريال) — تأكد من الرقم، وإذا صحيح كلّم المالك'; }
     if (w.step === 2 && w.ret && !w.retOx) return 'اختر: رفعت الرجيع في أونكس أو لا';
     if (w.step === 2 && w.ret && w.retOx === 'yes' && !(Number(bpNum_(w.retQty)) > 0)) return 'اكتب إجمالي كمية الرجيع';
     if (w.step === 2 && w.ret && w.retOx === 'no' && !String(w.retNote || '').trim()) return 'اكتب سبب إن الرجيع ما انرفع في أونكس';
@@ -3881,7 +3881,7 @@ function clsDetail_(id) {
     (r.returns && r.returns.length ? '<p><b>الرجيع:</b> ' + r.returns.map(function (x) { return x.item === 'رجيع اليوم' ? (Number(x.qty) ? 'إجمالي ' + n2(Number(x.qty)) + ' · ' : '') + esc(x.note) : esc(x.item) + ' × ' + esc(x.qty) + (x.note ? ' (' + esc(x.note) + ')' : ''); }).join('، ') + '</p>' : '') +
     (r.supply && r.supply.length ? '<p><b>طلبات توريد:</b> ' + r.supply.map(function (x) { return esc(x.item) + ' × ' + esc(x.qty) + (x.sup ? ' · ' + esc(x.sup) : ''); }).join('، ') + '</p>' : '') +
     (r.complaints ? '<p><b>شكاوى العملاء:</b> ' + esc(r.complaints) + '</p>' : '') + (r.notes ? '<p><b>ملاحظات:</b> ' + esc(r.notes) + '</p>' : '') +
-    (r.fix && r.fix.state === 'wait' ? '<div class="card bpal" style="margin:10px 0"><b>طلب تصحيح</b><p>' + (r.fix.field === 'drawer' ? 'الكاش في الدرج' : 'مجموع مدى') + ': من ' + n2(r[r.fix.field]) + ' إلى ' + n2(r.fix.value) + ' · ' + esc(r.fix.reason) + '</p><div class="bprow"><button type="button" class="btn" data-fx="1">اعتمد التصحيح</button><button type="button" class="btn bpln" data-fx="0">ارفضه</button></div></div>' : '') +
+    (r.fix && r.fix.state === 'wait' ? '<div class="card bpal" style="margin:10px 0"><b>طلب تصحيح</b><p>' + ({drawer: 'الكاش في الدرج', mada: 'مجموع مدى', exp: 'المصروف'}[r.fix.field] || r.fix.field) + ': من ' + n2(r[r.fix.field]) + ' إلى ' + n2(r.fix.value) + ' · ' + esc(r.fix.reason) + '</p><div class="bprow"><button type="button" class="btn" data-fx="1">اعتمد التصحيح</button><button type="button" class="btn bpln" data-fx="0">ارفضه</button></div></div>' : '') +
     '<label>ملاحظة · ' + (r.state === 'diff' ? 'لازمة للاعتماد مع فرق، وتطلع للموظف إذا رجّعته' : 'تطلع للموظف إذا رجّعته') + '</label><textarea id="bpcn" maxlength="400"></textarea>' + (r.rvNote ? '<p class="bpmu">الملاحظة السابقة: ' + esc(r.rvNote) + '</p>' : '') + '<div class="msg" id="bpcm"></div>' +
     '<div class="bprow"><button type="button" class="btn" style="background:var(--g)" data-rv="ok">' + I('check', 18, 2.6) + 'اعتمد</button><button type="button" class="btn" style="background:var(--r2);color:var(--r)" data-rv="ret">رجّع للفرع</button></div>' +
     '<details style="margin-top:12px"><summary class="bpmu">السجل</summary>' + (r.hist || []).map(function (x) { return '<p class="bpmu">' + esc(x.at) + ' · ' + esc(x.by) + ' · ' + esc(x.k) + (x.note || x.text || x.reason ? ': ' + esc(x.note || x.text || x.reason) : '') + (x.old !== undefined ? ' (كان ' + n2(x.old) + ')' : '') + '</p>'; }).join('') + '</details>';
