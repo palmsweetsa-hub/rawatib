@@ -3611,6 +3611,7 @@ function bpRender_() {
   var td = d.today, rs = td ? BP_RES[td.res] : null, h = '';
   var sw = d.brs.length > 1 ? '<div class="seg" style="margin-bottom:12px">' + d.brs.map(function (b) { return '<button type="button" data-bpbr="' + b.k + '" class="' + (b.k === d.br ? 'on' : '') + '">' + esc(b.t) + '</button>'; }).join('') + '</div>' : '';
   (d.store || []).forEach(function (s) { h += '<div class="card bpal"><b>' + I('alert', 18) + 'متجرك في ' + esc(s.app) + ' ' + esc(s.state || 'مقفل') + '</b><p>فحص ' + esc(s.time || 'الساعة 3 العصر') + '. افتح المتجر من جهاز التطبيق، وإذا فيه مشكلة ارفع بلاغ.</p></div>'; });
+  (d.missing || []).forEach(function (md) { h += '<div class="card bpal"><b>' + I('alert', 18) + 'إقفال ' + bpDayT_(md) + ' ما انرفع</b><p>هذا الإقفال ما وصل في موعده. ارفعه الحين واكتب سبب التأخير، ويوصل للمالك يعتمده.</p><div class="bprow"><button type="button" class="btn" data-bplate="' + md + '">' + I('cash', 18) + 'رفع إقفال متأخر</button></div></div>'; });
   (d.open || []).forEach(function (o) {
     var why = o.rv === 'ret' ? 'المحاسب رجّع لك الإقفال: ' + esc(o.rvNote) : o.items.map(function (it) { return 'يوجد ' + it.dir + ' ' + n2(it.amt) + ' ريال في ' + it.t; }).join(' · ') + '. نرجو التوضيح.';
     h += '<div class="card bpal"><b>' + I('alert', 18) + 'إقفال ' + bpDayT_(o.day) + '</b><p>' + why + '</p>' +
@@ -3650,7 +3651,8 @@ function bpRender_() {
 function bpBind_() {
   var v = $('view'); if (!v) return;
   v.onclick = function (e) {
-    var b = e.target.closest('[data-bpbr],[data-bpexp],[data-bpfix],[data-bptask],[data-bprep],[data-bpgo],#bpgo,#bprev,#bprpt'); if (!b) return;
+    var b = e.target.closest('[data-bplate],[data-bpbr],[data-bpexp],[data-bpfix],[data-bptask],[data-bprep],[data-bpgo],#bpgo,#bprev,#bprpt'); if (!b) return;
+    if (b.dataset.bplate) { bpWiz_(b.dataset.bplate); return; }
     if (b.dataset.bpbr) { S.bpBr = b.dataset.bpbr; C.bp = null; go('br'); return; }
     if (b.dataset.bpexp) { var tx = $('bpx_' + b.dataset.bpexp).value.trim(); if (!tx) { toast('اكتب التوضيح'); return; } busy(b, true); call('bpExplain', S.t, b.dataset.bpexp, tx).then(function () { toast('انرسل التوضيح'); bpReload_(); }, function (er) { busy(b, false); toast(er.message); }); return; }
     if (b.dataset.bpfix) { bpFixM_(b.dataset.bpfix); return; }
@@ -3705,8 +3707,8 @@ function bpPdf_(f) {
 function bpPhoto_(inp, done) { var f = inp.files && inp.files[0]; if (!f) return; var pdf = bpIsPdf_(f); if (pdf) toast('جاري تجهيز ملف الـ PDF…'); (pdf ? bpPdf_(f) : tkShrink_(f)).then(done, function (e) { toast(e.message); }); }
 
 // ===== الإقفال: ٤ خطوات =====
-function bpWiz_() {
-  var d = C.bp, key = 'bpd_' + d.br + '_' + d.day, w;
+function bpWiz_(lateDay) {
+  var d = C.bp, day = lateDay || d.day, late = !!lateDay, key = 'bpd_' + d.br + '_' + day, w;
   try { w = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { w = null; }
   w = w || {step: 1, drawer: '', mada: '', exp: '', expNote: '', checks: {}, ret: false, returns: [], supply: [], complaints: '', notes: '', phRep: '', phMada: '', pledge: false};
   var md = modal('<div id="bpwz"></div>', true); md.classList.add('bpfull');
@@ -3714,9 +3716,9 @@ function bpWiz_() {
   var steps = ['الأرقام', 'الرجيع والتشيك', 'الصور والملاحظات', 'المراجعة'];
   var ckOk = function () { return d.form.checks.every(function (c) { var v = w.checks[c[0]]; return v && (v.ok || String(v.note || '').trim()); }); };
   function draw() {
-    var s = w.step, h = '<div class="bpwh"><button type="button" class="ib" id="bpwx" aria-label="إغلاق">' + I('x', 18, 2.4) + '</button><div><b>إقفال اليوم · ' + bpDayT_(d.day) + '</b><small>فرع ' + esc(d.brName) + ' · ' + s + ' من 4</small></div></div>' +
+    var s = w.step, h = '<div class="bpwh"><button type="button" class="ib" id="bpwx" aria-label="إغلاق">' + I('x', 18, 2.4) + '</button><div><b>' + (late ? 'إقفال متأخر · ' : 'إقفال اليوم · ') + bpDayT_(day) + '</b><small>فرع ' + esc(d.brName) + ' · ' + s + ' من 4</small></div></div>' +
       '<div class="bppr">' + steps.map(function (t, i) { return '<i class="' + (i < s ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="bpst">' + steps.map(function (t, i) { return i + 1 === s ? '<b>' + t + '</b>' : '<span>' + t + '</span>'; }).join('') + '</div>';
-    if (s === 1) h += (new Date().getHours() < 6 ? '<div class="bpnote">' + I('cal', 16) + 'الساعة بعد 12 الليل، والإقفال ينحسب على يوم ' + bpDayT_(d.day) + ' تلقائي.</div>' : '') + '<div class="bpnote">' + I('lock', 16) + 'اكتب اللي عديته بيدك. ما تحتاج أرقام النظام، والمطابقة تصير بالليل.</div>' +
+    if (s === 1) h += (late ? '<div class="bpnote">' + I('alert', 16) + 'هذا إقفال يوم ' + bpDayT_(day) + ' اللي فات موعده. اكتب أرقام ذاك اليوم زي ما عديتها، واكتب سبب التأخير.</div><label>سبب التأخير</label><textarea id="bw_lw" maxlength="300" placeholder="ليش ما انرفع في وقته؟">' + esc(w.lateWhy || '') + '</textarea>' : '') + (!late && new Date().getHours() < 6 ? '<div class="bpnote">' + I('cal', 16) + 'الساعة بعد 12 الليل، والإقفال ينحسب على يوم ' + bpDayT_(d.day) + ' تلقائي.</div>' : '') + '<div class="bpnote">' + I('lock', 16) + 'اكتب اللي عديته بيدك. ما تحتاج أرقام النظام، والمطابقة تصير بالليل.</div>' +
       '<label>الكاش الموجود في الدرج الحين</label><input id="bw_dr" inputmode="decimal" autocomplete="off" value="' + esc(w.drawer) + '" placeholder="مثلاً 1,024">' +
       '<label>مجموع موازنة مدى</label><input id="bw_md" inputmode="decimal" autocomplete="off" value="' + esc(w.mada) + '">' +
       '<label>مصروف من الدرج اليوم <small>(إذا فيه)</small></label><input id="bw_ex" inputmode="decimal" autocomplete="off" value="' + esc(w.exp) + '">' +
@@ -3734,7 +3736,7 @@ function bpWiz_() {
     if (s === 4) {
       var okRow = function (t, ok, warn) { return '<div class="bpli"><span>' + t + '</span>' + (ok ? bpChip_('تم', 'bpok') : bpChip_(warn || 'ناقص', 'bpbad')) + '</div>'; };
       var nNo = d.form.checks.filter(function (c) { var v = w.checks[c[0]]; return v && !v.ok; }).length;
-      h += '<div class="card" style="margin:0 0 12px">' + okRow('إقفال يوم ' + bpDayT_(d.day) + ' · فرع ' + esc(d.brName), true) + okRow('الكاش في الدرج: ' + (w.drawer ? n2(bpNum_(w.drawer)) : '—'), !!w.drawer) + okRow('مجموع مدى: ' + (w.mada ? n2(bpNum_(w.mada)) : '—'), w.mada !== '') +
+      h += '<div class="card" style="margin:0 0 12px">' + okRow((late ? 'إقفال متأخر ليوم ' : 'إقفال يوم ') + bpDayT_(day) + ' · فرع ' + esc(d.brName), true) + okRow('الكاش في الدرج: ' + (w.drawer ? n2(bpNum_(w.drawer)) : '—'), !!w.drawer) + okRow('مجموع مدى: ' + (w.mada ? n2(bpNum_(w.mada)) : '—'), w.mada !== '') +
         '</div><div class="bpth">' + [['phRep', 'تقرير الإقفال'], ['phMada', 'موازنة مدى']].map(function (p) { var sn = (w.seen || {})[p[0]]; return '<figure class="' + (sn ? 'ok' : '') + '">' + (w[p[0]] ? '<img src="' + w[p[0]] + '" alt="' + p[1] + '" data-zoom="' + p[0] + '">' : '<div class="bpmiss">ناقص</div>') + '<figcaption>' + p[1] + '</figcaption>' + (w[p[0]] ? '<button type="button" class="bpvbtn" data-zoom="' + p[0] + '">' + I('eye', 16) + 'عرض المرفق</button>' : '') + '<span class="bpseen">' + (sn ? I('check', 15, 2.6) + 'تم التأكد' : 'ما انفتح بعد') + '</span></figure>'; }).join('') + '</div><button type="button" class="bplnk" id="bw_chg">غيّر الصور أو الملفات</button><div class="card" style="margin:0 0 12px">' + okRow('تشيك التشغيل' + (nNo ? ' · ' + nNo + ' بند ما تم مع السبب' : ''), ckOk()) +
         (function () { var info = function (t) { return '<div class="bpli"><span>' + t + '</span></div>'; }, rn = w.ret ? w.returns.filter(function (r) { return r.item; }).length : 0, sn = w.supply.filter(function (r) { return r.item; }).length;
           return info('الرجيع: ' + (!w.ret ? 'ما فيه' : (w.retOx === 'yes' ? n2(bpNum_(w.retQty)) + ' · مرفوع في أونكس' : 'ما انرفع في أونكس'))) + (bpNum_(w.exp) > 0 ? info('المصروف: ' + n2(bpNum_(w.exp)) + ' · ' + esc(w.expNote)) : '') + (w.complaints ? info('فيه ملاحظات عملاء') : ''); })() + '</div>' +
@@ -3746,7 +3748,7 @@ function bpWiz_() {
   }
   function grab() {
     var g = function (id) { var e = md.querySelector('#' + id); return e ? e.value : null; };
-    if (w.step === 1) { w.drawer = bpNum_(g('bw_dr')); w.mada = bpNum_(g('bw_md')); w.exp = bpNum_(g('bw_ex')); w.expNote = g('bw_en') || ''; }
+    if (w.step === 1) { w.drawer = bpNum_(g('bw_dr')); w.mada = bpNum_(g('bw_md')); w.exp = bpNum_(g('bw_ex')); w.expNote = g('bw_en') || ''; if (late) w.lateWhy = g('bw_lw') || ''; }
     if (w.step === 2) { if (g('bw_rq') !== null) w.retQty = g('bw_rq'); if (g('bw_rn') !== null) w.retNote = g('bw_rn'); }
     if (w.step === 3) { w.complaints = g('bw_cp') || ''; w.notes = g('bw_nt') || ''; }
     md.querySelectorAll('[data-ri]').forEach(function (e) { var i = Number(e.dataset.ri); w.returns[i] = w.returns[i] || {item: '', qty: '', note: ''}; w.returns[i][e.dataset.k] = e.value; });
@@ -3755,7 +3757,7 @@ function bpWiz_() {
     save();
   }
   function check() {
-    if (w.step === 1) { if (w.drawer === '') return 'اكتب الكاش اللي في الدرج'; if (w.mada === '') return 'اكتب مجموع مدى (صفر إذا ما فيه)'; if (Number(w.exp) > 0 && !w.expNote.trim()) return 'اكتب سبب المصروف'; var mx = Number((d.form || {}).expMax) || 1000; if (Number(w.exp) > mx) return 'المصروف ' + n2(Number(w.exp)) + ' ريال أكبر من الحد (' + n2(mx) + ' ريال) — تأكد من الرقم، وإذا صحيح كلّم المالك'; }
+    if (w.step === 1) { if (w.drawer === '') return 'اكتب الكاش اللي في الدرج'; if (w.mada === '') return 'اكتب مجموع مدى (صفر إذا ما فيه)'; if (late && !String(w.lateWhy || '').trim()) return 'اكتب سبب التأخير'; if (Number(w.exp) > 0 && !w.expNote.trim()) return 'اكتب سبب المصروف'; var mx = Number((d.form || {}).expMax) || 1000; if (Number(w.exp) > mx) return 'المصروف ' + n2(Number(w.exp)) + ' ريال أكبر من الحد (' + n2(mx) + ' ريال) — تأكد من الرقم، وإذا صحيح كلّم المالك'; }
     if (w.step === 2 && w.ret && !w.retOx) return 'اختر: رفعت الرجيع في أونكس أو لا';
     if (w.step === 2 && w.ret && w.retOx === 'yes' && !(Number(bpNum_(w.retQty)) > 0)) return 'اكتب إجمالي كمية الرجيع';
     if (w.step === 2 && w.ret && w.retOx === 'no' && !String(w.retNote || '').trim()) return 'اكتب سبب إن الرجيع ما انرفع في أونكس';
@@ -3784,7 +3786,7 @@ function bpWiz_() {
       if (!w.pledge) { msg('bpwm', 'علّم على التعهد أول'); return; }
       busy(sb, true);
       var ck = {}; d.form.checks.forEach(function (c) { var v = w.checks[c[0]] || {}; ck[c[0]] = {ok: !!v.ok, note: v.note || ''}; });
-      call('bpClose', S.t, {br: d.br, drawer: w.drawer, mada: w.mada, exp: w.exp, expNote: w.expNote, checks: ck, returns: w.ret ? [{item: 'رجيع اليوم', qty: w.retOx === 'yes' ? bpNum_(w.retQty) : 0, note: w.retOx === 'yes' ? 'مرفوع في أونكس' : 'ما انرفع في أونكس: ' + String(w.retNote || '').trim()}] : [], supply: [], complaints: w.complaints, notes: w.notes, phRep: w.phRep, phMada: w.phMada, pledge: true}).then(function (r) {
+      call('bpClose', S.t, {br: d.br, lateDay: late ? day : '', lateWhy: late ? w.lateWhy : '', drawer: w.drawer, mada: w.mada, exp: w.exp, expNote: w.expNote, checks: ck, returns: w.ret ? [{item: 'رجيع اليوم', qty: w.retOx === 'yes' ? bpNum_(w.retQty) : 0, note: w.retOx === 'yes' ? 'مرفوع في أونكس' : 'ما انرفع في أونكس: ' + String(w.retNote || '').trim()}] : [], supply: [], complaints: w.complaints, notes: w.notes, phRep: w.phRep, phMada: w.phMada, pledge: true}).then(function (r) {
         try { localStorage.removeItem(key); } catch (e) {}
         md.querySelector('#bpwz').innerHTML = '<div class="bpdone">' + I('check', 34, 2.6) + '<b>انرسل الإقفال</b><p>المطابقة مع مبيعات الكاشير تطلع الصبح، وتشوفها في صفحتك.</p><button type="button" class="btn" id="bpdn">تمام</button></div>';
         md.querySelector('#bpdn').onclick = function () { md.remove(); bpReload_(); };
